@@ -1,0 +1,81 @@
+'use strict';
+// Dessin unique à haute résolution. Seule la composition des deux voiles
+// est animée, afin de laisser le processeur au repos en mode horloge.
+(() => {
+  const orb = $('orb');
+  let seed = 41;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const { sin, cos, sqrt, PI } = Math;
+
+  function layer() {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 840;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(420, 420);
+    ctx.scale(3, 3);
+    orb.append(canvas);
+    return ctx;
+  }
+
+  function bloom(ctx, x, y, radius, color) {
+    const fill = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    fill.addColorStop(0, color);
+    fill.addColorStop(1, color.slice(0, 7) + '00');
+    ctx.fillStyle = fill;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  const glass = layer();
+  bloom(glass, 0, 0, 140, '#9294ffb0');
+  const pearl = glass.createRadialGradient(0, 0, 0, 0, 0, 100);
+  for (const [stop, color] of [
+    [0, '#2327519c'],
+    [0.68, '#343471bd'],
+    [0.9, '#696bcc99'],
+    [0.97, '#9797ffc4'],
+    [0.994, '#d7eaffea'],
+    [1, '#c2caff00'],
+  ])
+    pearl.addColorStop(stop, color);
+  glass.fillStyle = pearl;
+  glass.fillRect(-100, -100, 200, 200);
+  glass.globalCompositeOperation = 'lighter';
+  bloom(glass, -66, -53, 55, '#67bcff68');
+  bloom(glass, 54, 72, 54, '#ed8bca65');
+  for (let i = 0; i < 1450; i++) {
+    const t = random() * 2 * PI;
+    const r = i < 240 ? 99 + random() ** 2 * 36 : 98 * sqrt(random());
+    const size = 0.22 + random() ** 5 * 0.72;
+    glass.globalAlpha = 0.15 + random() * 0.68;
+    glass.fillStyle = '#d1e5ff';
+    glass.beginPath();
+    glass.arc(r * cos(t), r * sin(t), size, 0, 2 * PI);
+    glass.fill();
+  }
+
+  // Les extrémités suivent deux méridiens de la sphère. Chaque fil
+  // traverse une section différente de la nappe sinusoïdale.
+  function veil(angle, phase, colors) {
+    const ctx = layer();
+    ctx.rotate(angle);
+    const gradient = ctx.createLinearGradient(-98, 0, 98, 0);
+    colors.forEach((c, i) => gradient.addColorStop(i / (colors.length - 1), c));
+    ctx.strokeStyle = gradient;
+    ctx.globalCompositeOperation = 'lighter';
+    for (let line = 0; line < 86; line++) {
+      const t = line / 85;
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const a = (i * PI) / 160;
+        const x = -cos(a);
+        const y = sin(a) * (0.43 * sin(x * 3.65 + phase + 2.62 * t) + (t - 0.5) * 0.68);
+        ctx.lineTo(99 * x, 99 * y);
+      }
+      ctx.lineWidth = line % 7 === 0 ? 0.62 : 0.34;
+      ctx.globalAlpha = 0.14 + 0.29 * sin(t * PI) ** 2;
+      ctx.stroke();
+    }
+  }
+  veil(0.21, 1.81, ['#62ddff', '#b6e6ff', '#7b99ff', '#ffd1fc']);
+  veil(-0.37, 4.72, ['#dbe2ff', '#8d9fff', '#f6bcff', '#a8dfff']);
+})();

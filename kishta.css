@@ -1,0 +1,275 @@
+/* Deux panneaux côte à côte sur iPad, y compris en portrait. */
+@media (min-width: 760px) and (max-width: 1049px) {
+  #cards .kishtaPanel {
+    grid-column: span 1;
+  }
+}
+.kishtaPanel {
+  container-type: inline-size;
+}
+.kishtaPanel .btn {
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0;
+  white-space: normal;
+}
+.kishtaPanel .btn.danger {
+  padding: 0;
+}
+.kishtaPanel .primary {
+  width: 100%;
+}
+.kishtaForm,
+#kishta-meals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.kishtaPanel label:not(.btn) {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 0;
+}
+.kishtaPanel input:not([type='file']),
+.kishtaPanel textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+.kishtaPanel input[type='date'] {
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: left;
+}
+.kishtaPanel input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+.kishtaPair,
+.kishtaAdjust {
+  display: grid;
+  grid-template-columns: minmax(146px, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+.kishtaAdjust {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.kishtaPortrait {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.kishtaPanel .kishtaAvatar {
+  display: grid;
+  place-items: center;
+  color: var(--accent-color);
+  border: 1px solid var(--line);
+  background: #c3b6ff0c;
+  border-radius: 50%;
+  width: clamp(68px, 20cqi, 100px);
+  height: clamp(68px, 20cqi, 100px);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.kishtaPortrait strong {
+  font-size: 20px;
+}
+.kishtaPortrait .row {
+  margin-top: 6px;
+  gap: 6px;
+}
+.kishtaPanel .kishtaUpload {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  font-size: 13px;
+  padding: 0 10px;
+}
+.kishtaUpload:focus-within {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+.kishtaUpload input {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+}
+.kishtaStatus {
+  font-size: 19px;
+  color: var(--accent-color);
+}
+.kishtaStatus + .sub {
+  margin-top: -10px;
+}
+.kishtaDue {
+  color: #ffcd8b;
+}
+.kishtaDates {
+  margin: 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+.kishtaDates dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.kishtaDates dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+#kishta-meals h3 {
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+.kishtaList,
+.kishtaStories {
+  overflow: auto;
+  max-height: 156px;
+  padding: 0;
+  margin: 0;
+}
+.kishtaStories {
+  margin-top: 14px;
+}
+.kishtaList li,
+.kishtaStories article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.kishtaStories article {
+  padding: 10px 0;
+  align-items: start;
+}
+.kishtaStories article p {
+  white-space: pre-wrap;
+}
+.kishtaPanel p {
+  margin: 4px 0;
+  line-height: 1.5;
+}
+@container (max-width: 285px) {
+  .kishtaForm .kishtaPair,
+  .kishtaAdjust {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* L'hologramme garde les gestes de la version précédente. */
+.biosStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 245px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 75%, #62488a66, transparent 62%),
+    repeating-linear-gradient(0deg, transparent 0 11px, #b7abfb08 12px 13px), #11121f;
+}
+.biosStage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 45%, #eadfff12 50%, transparent 55%) 0 0 / 100% 18px;
+  animation: biosScan 5s linear infinite;
+}
+.biosCat {
+  width: min(100%, 350px);
+  height: 205px;
+  filter: drop-shadow(0 0 11px #9274ef7d);
+}
+.biosCat svg {
+  width: 100%;
+  height: 100%;
+}
+.biosCat[data-angle='0'] {
+  transform: scaleX(-1);
+}
+.catWalk {
+  animation: catBounce 0.65s ease-in-out infinite alternate;
+}
+.catLegA {
+  transform-origin: 106px 144px;
+  animation: catStep 0.65s ease-in-out infinite alternate;
+}
+.catLegB {
+  transform-origin: 162px 144px;
+  animation: catStep 0.65s ease-in-out infinite alternate-reverse;
+}
+.catTail {
+  transform-origin: 174px 123px;
+  animation: catTail 1.5s ease-in-out infinite alternate;
+}
+.biosStage[data-paused='true'] *,
+.biosStage[data-paused='true']::after {
+  animation-play-state: paused;
+}
+.biosHUD {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #c3b6ff;
+}
+.biosControls {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+.biosControls .btn {
+  flex: 1;
+  padding-inline: 8px;
+}
+.biosControls .btn:nth-child(2) {
+  flex: 2;
+}
+.biosMood {
+  color: var(--accent-color);
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+.biosMood svg {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+@keyframes catBounce {
+  to {
+    transform: translateY(-4px);
+  }
+}
+@keyframes catStep {
+  to {
+    transform: rotate(12deg);
+  }
+}
+@keyframes catTail {
+  to {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes biosScan {
+  to {
+    background-position: 0 18px;
+  }
+}

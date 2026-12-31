@@ -1,0 +1,188 @@
+/* Journal de musculation */
+#cards .gymLog {
+  grid-column: 1 / -1;
+}
+#cards .gymPanel,
+#cards .gymLog {
+  container-type: inline-size;
+}
+@media (min-width: 760px) and (max-width: 1049px) {
+  #cards .gymPanel {
+    grid-column: span 1;
+  }
+}
+
+.gymForm,
+.gymNumbers {
+  display: grid;
+  grid-template-columns: minmax(150px, 2fr) minmax(0, 3fr);
+  gap: 16px 12px;
+}
+.gymNumbers {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gymForm label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.gymForm input,
+.gymPanel select,
+.gymFilters select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+.gymForm input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+.gymForm input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+.gymNumbers input {
+  font-variant-numeric: tabular-nums;
+}
+.gymNote,
+.gymActions {
+  grid-column: 1 / -1;
+}
+.gymActions,
+.gymTools,
+.gymFilters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.gymActions .btn,
+.gymTools .btn,
+.gymFilters .btn {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+.gymActions .primary {
+  flex-grow: 1;
+}
+.gymStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+.gymStats > div {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.gymStats > div + div {
+  border-left: 1px solid var(--line);
+}
+.gymStats b {
+  color: var(--accent-color);
+  font-size: 24px;
+}
+.gymEmpty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 28px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+.gymEmpty svg {
+  color: var(--accent-color);
+}
+.gymEmpty p {
+  max-width: 32ch;
+  margin: 12px 0 0;
+}
+.gymValues,
+.gymDates {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gymValues {
+  margin-top: 12px;
+}
+.gymValues strong {
+  font-size: 18px;
+  display: block;
+  margin-top: 2px;
+}
+.gymValues > div:last-child {
+  text-align: right;
+}
+.gymPanel .gymChart {
+  display: block;
+  width: 100%;
+  height: 100px;
+  color: var(--accent-color);
+}
+.gymDates {
+  margin-bottom: 6px;
+}
+.gymFilters {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.gymFilters select {
+  width: min(100%, 340px);
+}
+.gymItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.gymItem b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.gymItem .sub {
+  margin-top: 3px;
+}
+.gymTools .btn {
+  padding: 0;
+}
+.gymTools .btn[data-action='gym-delete'] {
+  color: #ffafb4;
+}
+.gymLog .sub svg {
+  vertical-align: middle;
+}
+@container (max-width: 490px) {
+  .gymItem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gymFilters select {
+    width: 100%;
+  }
+}
+@container (max-width: 335px) {
+  .gymForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gymNumbers {
+    gap: 6px;
+  }
+  .gymNumbers label {
+    font-size: 12px;
+  }
+  .gymStats b {
+    font-size: 19px;
+  }
+}

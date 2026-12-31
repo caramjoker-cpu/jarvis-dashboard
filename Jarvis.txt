@@ -1,7 +1,102 @@
-JARVIS V0.2 — Mise en ligne GitHub Pages
-1. Créer un dépôt GitHub public nommé jarvis-dashboard.
-2. Ajouter à la racine du dépôt les fichiers index.html, manifest.webmanifest, sw.js, icon-192.png et icon-512.png (pas le dossier parent).
-3. Settings > Pages > Build and deployment > Deploy from a branch > main / (root) > Save.
-4. Attendre la publication puis ouvrir https://VOTRE-PSEUDO.github.io/jarvis-dashboard/
-5. Sur iPad, ouvrir cette adresse dans Safari > Partager > Sur l’écran d’accueil.
-La météo nécessite Internet. Le module Transilien reste non connecté : aucune clé API ne doit être inscrite dans index.html.
+JARVIS 0.12.0 pour iPad
+=======================
+
+Mettre à jour une installation existante
+----------------------------------------
+Garde l’adresse habituelle de JARVIS et l’icône déjà installée. Les clés de
+stockage de la version 0.11 restent identiques. Une installation distincte ou
+un changement de domaine peut donner accès à un espace de stockage différent.
+
+1. Si tu as déjà des données, conserve une copie des informations importantes.
+   Dans l’ancienne version, l’export du journal se trouve dans Sport.
+2. Sur ton hébergement HTTPS, publie ensemble les fichiers à la racine de
+   l’archive et le dossier assets. Le dossier tests est facultatif. Pour
+   GitHub Pages, conserve le dépôt jarvis-dashboard et le dossier de
+   publication existants. L’ancienne page index.html seule ne suffit plus.
+3. Une fois la publication terminée, ferme les fenêtres JARVIS et relance
+   l’application en ligne. Vérifie la version dans Réglages.
+4. Si JARVIS est déjà installé, garde l’icône existante. Pour une première
+   installation, ouvre le site dans Safari, touche Partager puis Sur l’écran
+   d’accueil et ouvre JARVIS en ligne depuis cette icône.
+5. Dans Réglages, attends la mention « Application disponible hors ligne ».
+   Pour les mises à jour suivantes, ferme toutes les fenêtres de JARVIS dès
+   que la nouvelle version est prête, puis ouvre de nouveau l’application.
+
+Avant une publication publique, vérifie le planning hebdomadaire dans
+planning.js. Comme dans la version précédente, les horaires récurrents et les
+lieux inscrits dans ce fichier sont lisibles par les visiteurs du site. Choisis
+un hébergement à accès restreint si ces informations doivent rester privées.
+
+Au quotidien
+------------
+• La barre de navigation se trouve en bas. En fenêtre étroite, touche
+  Plus pour retrouver les autres espaces et les réglages.
+• Dans Réglages, coche « Suspendre les animations de l’orbe » si tu préfères
+  une image fixe. Le réglage Réduire les animations d’iPadOS est respecté.
+• Touche l’orbe ou la loupe pour trouver une action. Avec un clavier,
+  utilise ⌘ K. L’icône en haut à droite ouvre le mode horloge.
+• Touche la météo pour voir les cinq jours, les températures, le vent et les
+  risques de pluie. Le réglage de la ville se trouve dans Réglages.
+• Dans Agenda, change de semaine, touche une date ou affiche la semaine
+  entière. Le crayon ouvre un rendez-vous. Le livre ouvre la fiche du cours.
+  Le fichier .ics contient la semaine sélectionnée, en heure locale. Il
+  s’agit d’un export ponctuel. Un nouvel import peut créer des doublons.
+• EPS conserve un brouillon en mémoire pour chaque créneau. Enregistre
+  avant de fermer ou de recharger JARVIS. La fiche du créneau est réutilisée
+  chaque semaine. Tu peux aussi la copier et l’imprimer.
+• Sport permet de reprendre un exercice, de le modifier et de consulter
+  les records. Le graphique suit les 12 derniers jours d’entraînement de
+  l’exercice, en charge ou en répétitions pour les exercices sans charge.
+• Kishta suit les pâtées en jours calendaires de Paris. Si la dernière date
+  affichée dans l’ancienne version était fictive, corrige-la ou supprime
+  l’entrée dans l’historique. Une installation vierge démarre sans repas.
+• En écran partagé étroit, le bouton Plus donne accès aux autres espaces.
+
+Sauvegarder et restaurer
+------------------------
+Dans Réglages, touche Exporter et conserve le fichier .json dans Fichiers.
+Il contient les données personnelles enregistrées, dont la photo de Kishta.
+Le fichier est en clair. Ne l’ajoute jamais au dépôt ou au site public.
+Les brouillons, les caches et l’adresse du service de trains sont exclus.
+
+Pour changer d’installation, exporte depuis l’ancienne, puis utilise
+Restaurer dans la nouvelle. Vérifie le résumé avant de remplacer les données.
+Fais d’abord une sauvegarde des données de destination. L’export du journal
+de Sport seul est un fichier distinct de la sauvegarde globale.
+
+Les données sont locales. Safari ou iPadOS peut supprimer des données de
+site. Fais régulièrement une copie, surtout avant de désinstaller JARVIS.
+Aucune synchronisation automatique avec iCloud ou Google Agenda.
+
+Services connectés
+------------------
+Le mode hors ligne garde le tableau de bord, les fiches et les journaux
+après une installation réussie. Les réponses déjà reçues de la météo
+et de Benfica sont signalées quand elles sont affichées depuis la mémoire.
+La consultation des départs en direct et des liens externes exige Internet.
+
+La météo utilise Open-Meteo. Le calendrier du Benfica utilise le relais
+existant et football-data.org. Deezer ouvre tes liens dans le service.
+Aucune clé à ajouter au code. Pour Transilien, l’accès Horaires SNCF
+fonctionne sans configuration. L’affichage intégré demande l’adresse HTTPS
+d’un relais autorisant le site à lire sa réponse JSON. La clé PRIM reste
+sur le serveur du relais. Ne la colle ni dans l’adresse ni dans les fichiers.
+
+Le relais renvoie deux tableaux, paris et pontoise. Pour chaque départ,
+fournis line (H ou C), destination, status et time. Préfère des dates
+ISO 8601 avec décalage explicite. Les heures HH:mm sont interprétées en
+heure de Paris. scheduled et expected permettent de calculer le retard.
+
+Développement
+-------------
+Application statique sans compilation. Depuis ce dossier, lance
+python3 -m http.server 3000 puis ouvre http://localhost:3000/
+Pour une nouvelle publication, incrémente VERSION dans sw.js et vérifie
+que la liste des fichiers mis en cache inclut chaque nouvelle ressource.
+
+Les tests nécessitent Node.js et Playwright avec Chromium et WebKit.
+  node tests/parcours.cjs
+  BROWSER=webkit node tests/parcours.cjs
+Ils lancent un serveur temporaire et utilisent des profils vides. Les
+réponses des services externes sont simulées. Les licences des polices
+et icônes sont dans assets/LICENCES.txt.
