@@ -278,13 +278,19 @@ function connectivity() {
   if (navigator.onLine) refresh();
 }
 initLayout();
-if (location.hash === '#sport') state.tab = 'Sport';
+const openSync = location.hash === '#connexion-sante';
+if (openSync || location.hash === '#sport') state.tab = 'Sport';
 window.addEventListener('hashchange', () => {
   if (location.hash === '#sport') navigate('Sport');
 });
 document.body.classList.toggle('static', readValue('jarvisReducedMotion') === '1');
 render();
 resume();
+if (openSync) {
+  history.replaceState(null, '', '#sport');
+  if (!connection) syncSetup();
+  else $('autoHealth')?.scrollIntoView();
+}
 setInterval(tick, 1000);
 setInterval(() => {
   if (!document.hidden) refresh();

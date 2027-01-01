@@ -1,4 +1,4 @@
-JARVIS 0.16.1 pour iPad
+JARVIS 0.16.2 pour iPad
 =======================
 
 Mettre à jour une installation existante

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Mise à jour</title>
+<style>
+body{margin:0;display:grid;min-height:100svh;place-items:center;background:#10111e;color:#eff3ff;font:17px/1.5 system-ui}
+main{width:min(86vw,440px)}small{letter-spacing:.18em;color:#a6e9ff}h1{font-size:28px}
+button{color:#07141e;background:#b9edff;border:0;border-radius:14px;font:inherit;padding:12px 20px;cursor:pointer}
+button:disabled{opacity:.6}a{color:#b9edff}p{color:#c3cbe3}
+</style>
+<main>
+<small>JARVIS · SPORT</small>
+<h1>Mise à jour et connexion Santé</h1>
+<p>Enregistre les saisies en cours dans les autres fenêtres de Jarvis. Tes données locales seront conservées.</p>
+<button id="start">Mettre à jour et ouvrir Santé</button>
+<p role="status" id="message"></p>
+<a href="./#sport">Retour à Jarvis</a>
+</main>
+<script>
+const start = document.querySelector('#start');
+const message = document.querySelector('#message');
+start.onclick = async () => {
+  start.disabled = true;
+  message.textContent = 'Vérification de la version en ligne…';
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      if (!reg.installing) await reg.update();
+      const worker = reg.installing || reg.waiting || reg.active;
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => finish(false), 45000);
+        function finish(ok) {
+          clearTimeout(timer);
+          worker.removeEventListener('statechange', check);
+          if (ok) resolve();
+          else reject();
+        }
+        function check() {
+          if (worker.state === 'installed') worker.postMessage('jarvis-update');
+          if (worker.state === 'activated') finish(true);
+          if (worker.state === 'redundant') finish(false);
+        }
+        worker.addEventListener('statechange', check);
+        check();
+      });
+    }
+    location.replace('./#connexion-sante');
+  } catch {
+    message.textContent = 'Mise à jour incomplète. Vérifie ta connexion, ferme les autres fenêtres de Jarvis puis réessaie.';
+    start.disabled = false;
+  }
+};
+</script>
+</html>

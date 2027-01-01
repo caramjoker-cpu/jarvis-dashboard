@@ -1,6 +1,6 @@
 'use strict';
 // Incrémenter VERSION à chaque publication, même pour une modification de style.
-const VERSION = '0.16.1';
+const VERSION = '0.16.2';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'jarvis-static:' + encodeURIComponent(SCOPE.pathname) + ':';
 const CACHE = PREFIX + VERSION;
@@ -84,4 +84,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(key, { cacheName: CACHE, ignoreVary: true }).then((response) => response || fetch(request)),
   );
+});
+
+// Activation explicite depuis la page de mise à jour hors cache.
+self.addEventListener('message', (event) => {
+  if (event.data === 'jarvis-update' && event.source?.url === new URL('actualiser.html', SCOPE).href)
+    event.waitUntil(self.skipWaiting());
 });
