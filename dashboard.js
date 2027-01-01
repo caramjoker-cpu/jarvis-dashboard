@@ -260,6 +260,7 @@ function tick() {
     paintWeather();
   }
   if (state.tab === 'Kishta') kishtaRefreshDay();
+  if (state.tab === 'Sport') refreshSportDay();
 }
 function resume() {
   if (document.hidden) return;
@@ -277,6 +278,10 @@ function connectivity() {
   if (navigator.onLine) refresh();
 }
 initLayout();
+if (location.hash === '#sport') state.tab = 'Sport';
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#sport') navigate('Sport');
+});
 document.body.classList.toggle('static', readValue('jarvisReducedMotion') === '1');
 render();
 resume();

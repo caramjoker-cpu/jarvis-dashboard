@@ -1,6 +1,6 @@
 'use strict';
 // Incrémenter VERSION à chaque publication, même pour une modification de style.
-const VERSION = '0.13.0-r1';
+const VERSION = '0.14.0-r1';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'jarvis-static:' + encodeURIComponent(SCOPE.pathname) + ':';
 const CACHE = PREFIX + VERSION;
@@ -22,6 +22,7 @@ const ASSETS = new Set(
     'assets/fflate.js',
     'health.js',
     'muscle.js',
+    'training.js',
     'body.js',
     'health-worker.js',
     'projection.js',

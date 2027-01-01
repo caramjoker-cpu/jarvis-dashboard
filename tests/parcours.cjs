@@ -429,6 +429,43 @@ async function modules(page, url) {
     await tap('#saveRoutines');
   };
   assert.match(await areas(), /Aucune zone/);
+  await tap('[data-example]');
+  assert.equal(await page.locator('[data-area=pec] strong').innerText(), '8');
+  assert.equal(await page.evaluate(() => gymEntries.length + completed.length), 0);
+  await tap('[data-example]');
+  await tap('[data-water="2"]');
+  await tap('[data-water="-1"]');
+  assert.equal(await page.evaluate(() => makeBackup().water.days[gymDate()]), 1);
+  await page.fill('#planText', 'Dos biceps demain à 19h');
+  await tap('#planForm button');
+  assert.equal(await page.inputValue('#plannedType'), 'pull');
+  assert.equal(await page.inputValue('#plannedDate'), '2026-10-13');
+  assert.equal(await page.inputValue('#plannedStart'), '19:00');
+  await tap('#sportEditor .primary');
+  await tap('[data-plan-id]');
+  await tap('#delayPlan');
+  await tap('#sportEditor .primary');
+  assert.equal(await page.evaluate(() => personalEvents[0].date), '2026-10-14');
+  assert.match(await areas(), /Aucune zone/);
+  await tap('[data-plan-id]');
+  page.once('dialog', (d) => d.accept());
+  await tap('#removePlan');
+  assert.equal(await page.evaluate(() => personalEvents.length), 0);
+  await page.fill('#gym-exercise', 'Développé couché');
+  await page.fill('#gym-sets', '4');
+  await action('gym-add');
+  assert.equal(await page.locator('[data-area=pec] strong').innerText(), '4');
+  assert.doesNotMatch(await areas(), /Quadriceps/);
+  const position = await page.locator('#bodyFront').boundingBox();
+  await page
+    .locator('#bodyFront')
+    .tap({ position: { x: position.width * 0.61, y: position.height * 0.265 } });
+  assert.equal(await page.locator('[data-area=pec]').getAttribute('aria-pressed'), 'true');
+  await tap('[data-area=pec]');
+  page.once('dialog', (d) => d.accept());
+  await action('gym-delete');
+  assert.match(await areas(), /Aucune zone/);
+  console.log('✓ Simulation isolée, volume musculaire, sélection tactile, eau et report dans l’agenda');
   await save(['push', 'full', 'pull']);
   assert.match(await areas(), /Pectoraux, Triceps/);
   assert.match(await areas(), /Épaules, Abdominaux/);
@@ -471,6 +508,8 @@ async function modules(page, url) {
     [2700, 5.8, 50],
   );
   assert.match(await areas(), /Mollets/);
+  assert.equal(await page.evaluate(() => muscleVolume(activations()).calf.sets), 0);
+  await tap('[data-gold]');
   assert.equal(await page.evaluate(() => muscleColors(activations()).calf === routines.run.color), true);
   await tap('[data-isolate="bike"]');
   assert.equal(await page.evaluate(() => muscleColors(activations()).calf === routines.bike.color), true);
@@ -484,6 +523,7 @@ async function modules(page, url) {
   await page.reload();
   await tab('Sport');
   assert.equal(await page.inputValue('#bodyBuild'), 'athletic');
+  assert.equal(await page.evaluate(() => water.days[gymDate()]), 1);
   page.once('dialog', (d) => d.accept());
   await action('health-clear');
   assert.doesNotMatch(await areas(), /Mollets/);

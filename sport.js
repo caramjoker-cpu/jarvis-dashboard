@@ -198,6 +198,7 @@ function gymPage() {
   const choices = new Map([...names].sort((a, b) => a[0].localeCompare(b[0], 'fr')));
   return (
     `<section class="card" id="bodyPanel">${muscleContent()}</section>` +
+    trainingCards() +
     healthPage(ordered) +
     card(gymEdit ? 'Modifier l’exercice' : 'Journal de musculation', gymForm(names), true, 'gymPanel') +
     card(
@@ -285,7 +286,8 @@ function gymAdd() {
   if (!edited) gymLimit = gymPageSize;
   if (entry.date <= gymDate()) {
     muscleDate = entry.date === gymDate() ? '' : entry.date;
-    isolated = '';
+    isolated = selectedArea = '';
+    showExample = false;
   }
   render();
   toast(edited ? 'Exercice modifié.' : 'Exercice ajouté.');

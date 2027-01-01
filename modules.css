@@ -553,3 +553,491 @@
     min-width: 44px;
   }
 }
+/* Tableau de bord sportif */
+#bodyPanel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px;
+  border-color: #ffbf902e;
+  background:
+    radial-gradient(ellipse at 63% 73%, #d16d36, transparent 58%),
+    radial-gradient(ellipse at 12% 54%, #914238, transparent 66%),
+    linear-gradient(159deg, #1d1727, #5c2a2a 45%, #22151e 84%);
+  color: #fff9ef;
+}
+#cityLights {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+#bodyPanel .muscleHeader h2 {
+  font-weight: 550;
+  font-size: clamp(23px, 2.1vw, 32px);
+  margin-bottom: 4px;
+}
+.sportStreak,
+.sportLinks,
+.volumeTitle,
+.waterRow,
+.planNav,
+.trainingCards h3,
+.waterActions,
+#planForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sportStreak {
+  font-size: 12px;
+  color: #edcdbb;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sportStreak i {
+  background: #ffc789;
+  border-radius: 4px;
+  width: 4px;
+  height: 4px;
+}
+#bodyPanel .primary {
+  background: #ffda9d;
+  color: #391f12;
+  border: 0;
+}
+.sportLinks {
+  gap: 0;
+  flex-wrap: wrap;
+}
+.sportLinks button {
+  min-height: 44px;
+  padding-inline: 12px;
+  color: #f6ddd0;
+  font-size: 13px;
+  border-radius: 22px;
+}
+.sportLinks button:hover,
+.sportLinks button:focus-visible {
+  background: #ffffff18;
+}
+.sportLinks button[data-jump='#bodyPanel'] {
+  background: #ffcf9529;
+  color: #ffe0a6;
+}
+.bodyLayout {
+  grid-template-columns: 1.26fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.anatomy,
+.bodyLegend {
+  border: 1px solid #ffc99b40;
+  background: linear-gradient(140deg, #221a25d9, #361c1ec9 50%, #16131ed9);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
+}
+.anatomy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bodyDate {
+  margin: 0;
+  padding: 10px 14px 0;
+}
+#bodyPanel .period,
+#bodyPanel select,
+#bodyPanel input {
+  background: #120e1c59;
+  color: #fbe2d3;
+  border-color: #ffc99b29;
+}
+#bodyPanel .period button[aria-pressed='true'] {
+  background: #ffcd872f;
+  color: #ffdfa8;
+}
+.bodyTools button,
+#bodyPanel .period button {
+  color: #e2cfc6;
+}
+.bodyStage {
+  background: radial-gradient(ellipse at 50% 62%, #d6895f30, transparent 73%);
+  flex: 1;
+}
+.bodyStage canvas {
+  filter: drop-shadow(0 3px 6px #0e0b1838);
+  width: min(46%, 22.5dvh, 245px);
+}
+.bodyStage::after {
+  border-color: #ffdfa625;
+  box-shadow:
+    0 0 26px #eab1771f,
+    inset 0 0 26px #eab1771f;
+  background: none;
+  bottom: 2%;
+}
+.bodyTools {
+  margin: 0;
+  padding: 4px 8px 10px;
+}
+.bodyLegend {
+  display: flex;
+  flex-direction: column;
+  padding: 17px 20px 11px;
+}
+.volumeTitle {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.volumeTitle h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.volumeTitle span {
+  color: #ffd69e;
+  font-size: 12px;
+  font-weight: 650;
+}
+.volumeBars {
+  display: grid;
+  grid-template-rows: repeat(12, minmax(28px, 1fr));
+  flex: 1;
+  margin: 8px 0;
+}
+.volumeBars button {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: minmax(100px, 35%) 1fr 30px;
+  text-align: left;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 0 6px;
+}
+.volumeBars button:not(:disabled):hover,
+.volumeBars button[aria-pressed='true'] {
+  background: #ffe5cb1c;
+}
+.volumeBars button:disabled {
+  opacity: 1;
+  color: #c1aba4;
+}
+.volumeBars i {
+  height: 5px;
+  border-radius: 8px;
+  background: #ffe5b719;
+}
+.volumeBars b {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  border-radius: inherit;
+  box-shadow: 0 0 11px color-mix(in srgb, var(--tone), transparent 46%);
+}
+.volumeBars strong {
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #ffdb9c;
+}
+.volumeNote {
+  font-size: 12px;
+  color: #e4cec3;
+  min-height: 36px;
+  border-top: 1px solid #ffc99b26;
+  padding-top: 8px;
+}
+.volumeNote button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #ffda9d;
+  padding: 5px;
+}
+.targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.targets button {
+  background: #1b121bf0;
+  min-height: 44px;
+  flex: auto;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 7px 9px;
+  border-radius: 14px;
+}
+.targets button:disabled {
+  color: #ddc8c0;
+}
+.targets .modeChoice {
+  --zone: #ffd998;
+  color: #ffdb9c;
+}
+.trainingCards {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--gap);
+  align-items: stretch;
+}
+.trainingCards .card {
+  padding: 14px 20px 18px;
+  background: linear-gradient(125deg, #2c2029, #191927);
+}
+.planNav {
+  gap: 0;
+  font-size: 13px;
+  color: #ffd9ac;
+}
+.planWeek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 10px 0 14px;
+}
+.planColumn {
+  background: #ffffff08;
+  border-radius: 12px;
+  padding: 4px;
+  text-align: center;
+  min-width: 0;
+}
+.planColumn button {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: #d9c7c7;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 0;
+}
+.planColumn button b {
+  font-size: 16px;
+  color: white;
+}
+.planColumn i {
+  width: 7px;
+  height: 7px;
+  border-radius: 3px;
+  background: #ffffff1a;
+}
+.planColumn i.trained {
+  background: #ffe2a1;
+  box-shadow: 0 0 9px #ffae46;
+}
+.planColumn:has([aria-current]) {
+  background: #faca8421;
+  outline: 1px solid #ffce818a;
+}
+.planColumn .planned {
+  font-size: 11px;
+  background: #110d1866;
+  border-radius: 7px;
+  margin-top: 4px;
+  color: var(--zone);
+}
+#planForm {
+  margin-bottom: 8px;
+}
+#planForm input {
+  min-width: 0;
+  flex: 1;
+}
+.waterRow {
+  gap: 24px;
+  justify-content: center;
+  min-height: 166px;
+}
+#drinkTotal {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+#drinkTotal small {
+  font-size: 15px;
+  color: #ccbdc3;
+}
+.waterActions {
+  margin: 10px 0;
+  gap: 6px;
+}
+.waterActions button {
+  padding: 8px;
+  width: 44px;
+}
+.glass {
+  height: 133px;
+  width: 71px;
+  border: 1px solid #cce4ff80;
+  border-radius: 7px 7px 17px 17px;
+  position: relative;
+  background: linear-gradient(90deg, #d9eaff3b, transparent 21% 66%, #e0faff36 95%, transparent);
+  box-shadow:
+    inset 0 -7px 3px #dceaff33,
+    inset 5px 0 2px #c6e8ff2b;
+  overflow: hidden;
+}
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 5px 6px auto auto;
+  width: 10px;
+  height: 113px;
+  background: repeating-linear-gradient(#edfbff99 0 1px, transparent 1px 15px);
+}
+#fillGlass {
+  position: absolute;
+  bottom: 5px;
+  left: 4px;
+  right: 4px;
+  max-height: 91%;
+  border-radius: 0 0 11px 11px;
+  background: linear-gradient(120deg, #91ddfbce, #4883dec2 62%, #8bc2edcc);
+  box-shadow: 0 -1px 0 #caceff;
+}
+@media (max-width: 1090px) {
+  .muscleHeader .sportLinks {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+  .muscleHeader {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .bodyLayout {
+    grid-template-columns: 1.12fr 1fr;
+    gap: 10px;
+  }
+  .bodyLegend {
+    padding: 12px;
+  }
+  .volumeBars button {
+    grid-template-columns: 100px 1fr 26px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .bodyDate {
+    justify-content: center;
+    padding: 8px;
+    gap: 4px;
+  }
+  .bodyDate input {
+    font-size: 13px;
+    max-width: 140px;
+    padding-inline: 4px;
+  }
+  .period button {
+    padding-inline: 7px;
+  }
+  .bodyStage canvas {
+    width: 46%;
+  }
+  .trainingCards {
+    grid-template-columns: 1.65fr 1fr;
+  }
+  .trainingCards .card {
+    padding: 12px;
+  }
+  .waterRow {
+    gap: 12px;
+  }
+}
+@media (max-width: 759px) {
+  #bodyPanel {
+    padding: 12px;
+  }
+  .bodyLayout,
+  .trainingCards {
+    grid-template-columns: 1fr;
+  }
+  .sportLinks button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .bodyDate {
+    flex-wrap: wrap;
+  }
+  .targets button {
+    font-size: 12px;
+  }
+  .volumeBars button {
+    min-height: 38px;
+  }
+  .planWeek {
+    gap: 2px;
+  }
+  .planColumn {
+    padding: 2px;
+  }
+  .planColumn .planned {
+    font-size: 10px;
+  }
+  .waterRow {
+    gap: 28px;
+  }
+}
+.bodyStage .demoToggle {
+  position: absolute;
+  z-index: 2;
+  bottom: 2%;
+  padding: 10px 20px;
+  min-height: 44px;
+  background: #372329ee;
+  color: #ffdc9e;
+  border-radius: 22px;
+  border: 1px solid #ffc47570;
+  font-size: 13px;
+  font-weight: 650;
+  box-shadow: 0 6px 24px #150f19aa;
+}
+#bodyPanel .anatomy {
+  background: linear-gradient(155deg, #211927ed, #361c1ec9 50%, #16131e88);
+  backdrop-filter: blur(1px);
+}
+.bodyStage canvas {
+  filter: drop-shadow(0 3px 6px #0e0b1880);
+}
+@media (max-width: 980px) {
+  .targets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .targets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .volumeBars b {
+    animation: seriesIn 0.48s ease-out both;
+    transform-origin: left;
+  }
+  .bodyStage canvas {
+    animation: bodyIn 0.5s ease-out both;
+  }
+  @keyframes seriesIn {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes bodyIn {
+    from {
+      opacity: 0.64;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

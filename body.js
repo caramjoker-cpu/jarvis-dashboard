@@ -41,6 +41,10 @@ function bodySurface(build) {
       }
     }
   }
+  // Coloration sur le tissu du boxer, commune aux trois sections.
+  function glutePatch(y, x, z) {
+    return z < -0.13 && pow(abs((abs(x) - 0.378) / 0.348), 2.5) + pow(abs((y - 4.01) / 0.348), 2.4) < 1;
+  }
   // Buste. Les reliefs sont définis sur la surface, pas par-dessus l’image.
   section(
     [
@@ -85,6 +89,7 @@ function bodySurface(build) {
           0.1 * g((ax - 0.51) / 0.28, (y - 6.23) / 0.33) -
           0.07 * g((ax - 0.25) / 0.15, (y - 5.62) / 0.87);
         if (ax > 0.038 && y > 4.73 + ax * 0.77 && y < 6.85 - ax * 0.38 && ax < 0.94) zone = 'back';
+        if (zone === 'back' && y > 5.49 + 1.1 * ax + 0.16 * sin(4 * ax)) zone = 'trap';
       }
       const f = min(1, max(0, (6.13 - y) / 1.45));
       return [x * (width + (waist - width) * f), z * (1 + (waist - 1) * f), zone];
@@ -142,11 +147,12 @@ function bodySurface(build) {
       side,
       (y, x, z, xc, zc, u, v) => {
         let zone = 'neutral';
-        if (y > 6.04 - 0.19 * u) zone = 'delt';
+        if (y > 6.04 - 0.19 * u + 0.08 * u * u) zone = 'delt';
         else if (y > 5.13 + 0.14 * abs(u)) {
           if (v > 0.18) zone = 'bi';
           else if (v < -0.05) zone = 'tri';
         }
+        if (y > 4.13 + 0.16 * abs(u) && y < 4.99 - 0.14 * abs(u) && abs(u) < 0.94) zone = 'forearm';
         const bicep = 0.06 * g((y - 5.54) / 0.26, u / 0.78);
         return [xc * width + x * mass, zc + z * mass + (v > 0 ? bicep : -0.72 * bicep), zone];
       },
@@ -233,7 +239,7 @@ function bodySurface(build) {
         return [
           (xc + x) * width * (1 + f * (waist / width - 1)),
           z * waist,
-          y < 3.446 || y > 4.37 ? 'band' : 'shorts',
+          y < 3.446 || y > 4.37 ? 'band' : glutePatch(y, xc + x, z) ? 'glute' : 'shorts',
         ];
       },
       140,
@@ -248,7 +254,7 @@ function bodySurface(build) {
       [4.51, 0.688, 0.479, 0, 0],
     ],
     1,
-    (y, x, z) => [x * waist, z * waist, y > 4.37 ? 'band' : 'shorts'],
+    (y, x, z) => [x * waist, z * waist, y > 4.37 ? 'band' : glutePatch(y, x, z) ? 'glute' : 'shorts'],
     180,
   );
   figureCache = { build, points: new Float32Array(points) };
@@ -258,12 +264,13 @@ function mountBody() {
   const front = $('bodyFront'),
     back = $('bodyBack');
   if (!front || !back) return;
+  drawTrainingCity();
   const colors = muscleColors(activations());
   const palette = [
-    '#7595bf',
-    ...Object.keys(areaNames).map((a) => colors[a] || '#7595bf'),
-    '#243357',
-    '#7289bb',
+    '#596580',
+    ...Object.keys(areaNames).map((a) => colors[a] || (a === 'glute' ? '#27253a' : '#697995')),
+    '#27253a',
+    '#666985',
   ];
   const rgb = palette.map((hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)));
   const pts = bodySurface(bodyBuild);
@@ -272,9 +279,22 @@ function mountBody() {
   const ctx = front.getContext('2d'),
     buf = ctx.createImageData(w, h);
   const depth = new Float32Array(w * h),
-    region = new Uint8Array(w * h),
+    regions = new Map([
+      [front, new Uint8Array(w * h)],
+      [back, new Uint8Array(w * h)],
+    ]),
     line = new Uint8Array(w * h);
+  const clothFrom = 1 + Object.keys(areaNames).length;
+  const lit = [false, ...Object.keys(areaNames).map((a) => !!colors[a]), false, false];
+  const glow = document.createElement('canvas');
+  glow.width = w;
+  glow.height = h;
+  const surface = glow.getContext('2d'),
+    aura = ctx.createImageData(w, h);
   function show(canvas, yaw) {
+    const region = regions.get(canvas);
+    region.fill(0);
+    aura.data.fill(0);
     const c = Math.cos(yaw),
       s = Math.sin(yaw);
     depth.fill(-3);
@@ -327,17 +347,36 @@ function mountBody() {
         const light = (0.64 - 0.24 * dy - 0.32 * dx) * nz;
         const zone = region[k],
           base = rgb[zone],
-          cloth = zone >= 10;
-        const bright = cloth
-          ? 0.73 + light * 0.55
-          : 0.52 + light * 0.64 + line[k] * 0.12 + 0.09 * Math.cos(j * 2.7);
-        const rim = (cloth ? 38 : 123) * edge;
-        px[o] = base[0] * bright + rim;
-        px[o + 1] = base[1] * bright + rim;
-        px[o + 2] = base[2] * bright + rim;
-        px[o + 3] = cloth ? 255 : base[0] === 117 ? 185 + edge * 70 : 246;
+          cloth = zone >= clothFrom;
+        const active = lit[zone];
+        const bright = active
+          ? 0.83 + light * 0.4 + 0.025 * line[k]
+          : cloth
+            ? 0.7 + light * 0.55
+            : 0.47 + light * 0.62 + line[k] * 0.055 + 0.03 * Math.cos(j * 2.7);
+        const rim = (active ? 112 : cloth ? 29 : 75) * edge;
+        const border =
+          zone && !cloth && [k - 1, k + 1, k - w, k + w].some((n) => region[n] !== zone && depth[n] > -3);
+        for (let channel = 0; channel < 3; channel++) {
+          px[o + channel] = (base[channel] * bright + rim) * (border ? 0.67 : 1);
+          if (active) aura.data[o + channel] = base[channel];
+        }
+        px[o + 3] = 255;
+        if (active) aura.data[o + 3] = 255;
       }
-    canvas.getContext('2d').putImageData(buf, 0, 0);
+    // La carte de profondeur donne également la zone située sous le doigt.
+    canvas.areaAt = (x, y) => Object.keys(areaNames)[region[Math.floor(x * w) + Math.floor(y * h) * w] - 1];
+    const target = canvas.getContext('2d');
+    target.putImageData(buf, 0, 0);
+    surface.putImageData(aura, 0, 0);
+    target.save();
+    target.globalAlpha = 0.72;
+    target.shadowColor = goldMode && !isolated ? '#ffac34' : '#fff4ea88';
+    target.shadowBlur = 23;
+    target.shadowOffsetX = w;
+    target.globalCompositeOperation = 'destination-over';
+    target.drawImage(glow, -w, 0);
+    target.restore();
   }
   function update() {
     show(front, viewAngle);
@@ -348,11 +387,13 @@ function mountBody() {
   let anchor = null,
     pending = false;
   stage.onpointerdown = (e) => {
+    if (e.target.closest('button')) return;
     stage.setPointerCapture(e.pointerId);
-    anchor = [e.clientX, viewAngle];
+    anchor = [e.clientX, viewAngle, e.clientY, e.target];
   };
   stage.onpointermove = (e) => {
     if (!anchor) return;
+    if (Math.abs(e.clientX - anchor[0]) < 5) return;
     viewAngle = anchor[1] + ((e.clientX - anchor[0]) * 6) / front.clientWidth;
     if (!pending) {
       pending = true;
@@ -361,6 +402,16 @@ function mountBody() {
         update();
       });
     }
+  };
+  stage.onpointerup = (e) => {
+    if (!anchor || Math.hypot(anchor[0] - e.clientX, anchor[2] - e.clientY) > 6) return;
+    const canvas = anchor[3],
+      box = canvas.getBoundingClientRect();
+    const area = canvas.areaAt?.((e.clientX - box.x) / box.width, (e.clientY - box.y) / box.height);
+    if (area)
+      $('bodyPanel')
+        .querySelector('[data-area="' + area + '"]')
+        ?.click();
   };
   stage.onlostpointercapture = () => {
     anchor = null;

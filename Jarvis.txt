@@ -1,10 +1,10 @@
-JARVIS 0.13.0 pour iPad
+JARVIS 0.14.0 pour iPad
 =======================
 
 Mettre à jour une installation existante
 ----------------------------------------
 Garde l’adresse habituelle de JARVIS et l’icône déjà installée. Les clés de
-stockage de la version 0.12 restent identiques. Une installation distincte ou
+stockage de la version 0.13 restent identiques. Une installation distincte ou
 un changement de domaine peut donner accès à un espace de stockage différent.
 
 1. Si tu as déjà des données, conserve une copie des informations importantes.
@@ -65,10 +65,32 @@ La carte colore les muscles associés aux séances et aux exercices du
 journal. Les détections par nom peuvent être corrigées dans le champ
 « Zone de l’hologramme ». Glisse le doigt sur le corps pour le faire
 pivoter ou utilise les flèches. Choisis une morphologie sous la silhouette.
-Le compteur indique le nombre de jours travaillés sur la période choisie.
-La couleur la plus récente l’emporte si plusieurs activités partagent
-une zone. Touche une activité pour l’isoler, puis à nouveau pour revenir.
+La vue dorée éclaire les muscles selon les séries enregistrées. Pour chaque
+exercice, les séries sont comptées intégralement pour chaque zone ciblée.
+Le total du journal reste celui des séries effectuées. Une pastille dans
+la liste indique une zone sollicitée sans séries connues. Si aucune série
+n’est renseignée, le graphique compare les jours actifs par muscle.
+Touche un muscle ou une barre pour l’isoler. Touche à nouveau pour revenir.
+Le bouton « Vue dorée » rétablit les cinq couleurs par activité. En couleur,
+la dernière activité d’une zone l’emporte. Le bouton « Voir un exemple »
+sur une période vide affiche uniquement des données fictives temporaires.
 Cette carte est indicative. Elle ne mesure ni la fatigue ni la récupération.
+
+Le bilan hebdomadaire compte les jours distincts avec au moins une activité.
+Les semaines commencent le lundi. La suite de semaines actives inclut la
+semaine précédente tant que la semaine en cours n’a pas encore de séance.
+Dans Programme, écris par exemple « Dos biceps demain à 19h », puis vérifie
+la date, l’activité et les heures avant d’enregistrer dans Agenda. Jarvis
+reconnaît localement les cinq activités, les jours de semaine et les heures
+simples. Le créneau proposé dure en général une heure. Tu peux aussi toucher
+un jour pour planifier. Pour reporter, glisse la séance sur un autre jour
+ou touche-la et utilise « + 1 jour » puis « Enregistrer ». Une séance prévue
+ne colore pas les muscles avant son enregistrement comme séance effectuée.
+Garde le titre créé dans Agenda pour conserver le lien avec Programme.
+
+Le verre suit les ajouts manuels du jour par portions de 25 cl. Le crayon
+permet de modifier le repère personnel de huit verres proposé au départ.
+L’hydratation saisie dans Jarvis est incluse dans la sauvegarde locale.
 
 L’application web ne se synchronise pas automatiquement avec Santé.
 1. Sur l’iPhone, ouvre Santé, touche ta photo ou ton profil puis

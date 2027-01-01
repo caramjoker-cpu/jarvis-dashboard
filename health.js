@@ -216,7 +216,8 @@ function pickHealthFile(file) {
       health = result;
       healthDay = health.latest;
       muscleDate = health.latest === gymDate() || health.latest > gymDate() ? '' : health.latest;
-      isolated = '';
+      isolated = selectedArea = '';
+      showExample = false;
       sessionLimit = 5;
       closeModal();
       render();
@@ -267,7 +268,8 @@ document.addEventListener('click', (e) => {
     }
     health = null;
     muscleDate = '';
-    isolated = '';
+    isolated = selectedArea = '';
+    showExample = false;
     render();
   }
   if (action === 'health-log') $('gym-exercise').focus();
