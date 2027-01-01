@@ -1,6 +1,6 @@
 'use strict';
 // Incrémenter VERSION à chaque publication, même pour une modification de style.
-const VERSION = '0.14.0-r1';
+const VERSION = '0.15.0-r1';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'jarvis-static:' + encodeURIComponent(SCOPE.pathname) + ':';
 const CACHE = PREFIX + VERSION;
@@ -8,6 +8,7 @@ const INDEX = new URL('index.html', SCOPE);
 const ASSETS = new Set(
   [
     'index.html',
+    'sante.html',
     'manifest.webmanifest',
     'icon-192.png',
     'icon-512.png',
@@ -21,6 +22,7 @@ const ASSETS = new Set(
     'modules.css',
     'assets/fflate.js',
     'health.js',
+    'auto-health.js',
     'muscle.js',
     'training.js',
     'body.js',

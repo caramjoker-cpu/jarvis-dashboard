@@ -156,11 +156,15 @@ function healthSessions(ordered) {
 function healthPage(ordered) {
   const intro = `<div class="healthTitle"><div class="healthMark">${icon('heart', 24)}</div><div><h2>Ma santé</h2><span class="soft">${health ? 'Dernier relevé · ' + healthDate(health.latest) : 'Données de l’iPhone et de l’Apple Watch'}</span></div></div>`;
   const empty = `<div class="healthIntro"><p>Retrouve tes pas, ton sommeil, ta fréquence cardiaque au repos et tes entraînements dans Jarvis.</p><ol><li>Sur l’iPhone, ouvre <b>Santé → Profil → Exporter toutes les données Santé</b>.</li><li>Transfère le ZIP sur ton iPad avec AirDrop ou Fichiers.</li><li>Choisis ce fichier ici pour vérifier les données avant l’import.</li></ol></div>`;
-  return `<section class="card wide healthPanel">${intro}${health ? `<div id="health-details">${healthDetails()}</div>` : empty}
- <div class="row"><button class="btn primary" data-action="health-import">${icon('upload', 17)} ${health ? 'Actualiser l’import' : 'Importer depuis Santé'}</button>
+  return `<section class="card wide healthPanel">${intro}${syncPanel()}${health ? `<div id="health-details">${healthDetails()}</div>` : connection ? '' : empty}
+ ${
+   connection
+     ? ''
+     : `<div class="row"><button class="btn primary" data-action="health-import">${icon('upload', 17)} ${health ? 'Actualiser l’import' : 'Importer depuis Santé'}</button>
  <input hidden id="healthFile" type="file" accept=".zip,.xml,application/zip,application/xml,text/xml">
  ${health ? `<button class="btn" data-action="health-clear">${icon('trash-2', 17)} Effacer l’import</button>` : ''}</div>
- <details><summary>Confidentialité et calculs</summary><p class="sub">Import manuel. Les données sont lues sur cet appareil et exclues de la sauvegarde Jarvis. Le fichier d’origine n’est pas enregistré dans Jarvis. Pour actualiser les valeurs, importe un nouvel export Santé.</p><p class="sub">Les totaux Activité d’Apple sont prioritaires. À défaut, Jarvis utilise le total le plus élevé d’une seule source par mesure et par jour pour limiter les doublons. Les valeurs peuvent donc différer de Santé. Le poids et les fréquences indiquent le dernier relevé du jour.</p></details></section>
+ <details><summary>Confidentialité et calculs</summary><p class="sub">Import manuel. Les données sont lues sur cet appareil et exclues de la sauvegarde Jarvis. Le fichier d’origine n’est pas enregistré dans Jarvis. Pour actualiser les valeurs, importe un nouvel export Santé.</p><p class="sub">Les totaux Activité d’Apple sont prioritaires. À défaut, Jarvis utilise le total le plus élevé d’une seule source par mesure et par jour pour limiter les doublons. Les valeurs peuvent donc différer de Santé. Le poids et les fréquences indiquent le dernier relevé du jour.</p></details>`
+ }</section>
  <section class="card wide sessionPanel"><div class="chartHead"><h2>Dernières séances</h2><button class="btn" data-action="health-log">${icon('plus', 17)} Exercice</button></div><div id="sessions">${healthSessions(ordered)}</div>
  <p class="sub">Les exercices Jarvis sont regroupés par jour. Les séances Santé sont affichées séparément.</p></section>`;
 }

@@ -128,7 +128,7 @@ function settingsPage() {
       true,
     ) +
     card(
-      'JARVIS · 0.14',
+      'JARVIS · 0.15',
       `<p class="soft">Dans Safari, touche Partager puis Sur l’écran d’accueil. Ouvre JARVIS une première fois avec Internet pour préparer le mode hors ligne.</p>
     <p id="cacheStatus" class="sub" role="status">${cacheStatus}</p>
     <label class="motion"><input type="checkbox" id="motion" ${document.body.classList.contains('static') ? 'checked' : ''}> Suspendre les animations de l’orbe</label>
