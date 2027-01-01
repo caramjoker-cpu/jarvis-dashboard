@@ -78,6 +78,15 @@ function healthChart() {
   return `<div class="healthChart" style="--ink:${color}"><div class="chartHead"><strong>${label}${['steps', 'exercise', 'sleep'].includes(healthMetric) ? '' : ' · ' + unit}</strong><small>7 jours</small></div>
  <div class="weekBars">${points.map((p) => `<button data-health-day="${p.date}" ${p.date < health.days.at(-1).date ? 'disabled' : ''} aria-label="${healthDate(p.date)} · ${healthValue(healthMetric, p.value)} ${unit}" ${p.date === healthDay ? 'aria-current="date"' : ''}><small>${healthValue(healthMetric, p.value)}</small><span><i style="height:${p.value != null ? Math.max(3, (100 * p.value) / max) : 0}%"></i></span><small>${p.label}</small></button>`).join('')}</div></div>`;
 }
+function restHistory(today) {
+  if (dailyMeasure(today, 'rest') != null) return '';
+  const previous = health.days.find((row) => row.date < healthDay && dailyMeasure(row, 'rest') != null);
+  if (!previous && today.rest == null) return '';
+  const last = previous
+    ? ` Dernière mesure reçue le ${healthDate(previous.date)} · <strong>${healthValue('rest', previous.rest)} bpm</strong>`
+    : '';
+  return `<p class="sub">Fréquence au repos indisponible pour cette journée.${last}</p>`;
+}
 function healthDetails() {
   const today = health.days.find((row) => row.date === healthDay) || {};
   const keys = Object.keys(metrics).filter((k) => health.days.some((d) => d[k] != null));
@@ -90,10 +99,10 @@ function healthDetails() {
            const [title, unit, sym, color] = metrics[k];
            return `<button data-metric="${k}" style="--ink:${color}" aria-pressed="${healthMetric === k}"><span>${icon(sym, 17)}${title}</span><strong>${healthValue(k, dailyMeasure(today, k))}</strong> <small>${k === 'steps' || k === 'sleep' || (k === 'exercise' && today[k] >= 60) ? '' : unit}</small></button>`;
          })
-         .join('')}</div>${healthChart()}`
+         .join('')}</div>${restHistory(today)}${healthChart()}`
      : '<p class="soft">Cet export contient uniquement des entraînements.</p>'
  }
- <p class="sub">${today.rest === 0 ? 'Fréquence au repos indisponible pour cette journée. ' : ''}Les tirets indiquent les mesures absentes. Le sommeil est regroupé par date de fin.</p>`;
+ <p class="sub">Les tirets indiquent les mesures absentes. Le sommeil est regroupé par date de fin.</p>`;
 }
 function healthSessions(ordered) {
   const linked = new Set();
