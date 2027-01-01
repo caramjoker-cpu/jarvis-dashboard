@@ -51,6 +51,12 @@ const healthDate = (d) =>
     }),
   );
 const healthNumber = (n) => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+// Raccourcis peut envoyer zéro quand la montre n’a fourni aucun relevé.
+function dailyMeasure(row, key) {
+  const value = row?.[key];
+  if ((key === 'rest' || key === 'walkHR') && !(Math.round(value) > 0)) return undefined;
+  return value;
+}
 function healthValue(key, n) {
   if (!Number.isFinite(n)) return '—';
   if (key === 'sleep' || (key === 'exercise' && n >= 60)) {
@@ -64,7 +70,7 @@ function healthChart() {
   const points = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(end, i - 6),
       key = localDayKey(d);
-    const value = health.days.find((row) => row.date === key)?.[healthMetric];
+    const value = dailyMeasure(health.days.find((row) => row.date === key), healthMetric);
     return { date: key, label: d.toLocaleDateString('fr', { weekday: 'short' }), value };
   });
   const max = Math.max(1, ...points.map((d) => d.value || 0));
@@ -82,12 +88,12 @@ function healthDetails() {
      ? `<div class="indicators">${keys
          .map((k) => {
            const [title, unit, sym, color] = metrics[k];
-           return `<button data-metric="${k}" style="--ink:${color}" aria-pressed="${healthMetric === k}"><span>${icon(sym, 17)}${title}</span><strong>${healthValue(k, today[k])}</strong> <small>${k === 'steps' || k === 'sleep' || (k === 'exercise' && today[k] >= 60) ? '' : unit}</small></button>`;
+           return `<button data-metric="${k}" style="--ink:${color}" aria-pressed="${healthMetric === k}"><span>${icon(sym, 17)}${title}</span><strong>${healthValue(k, dailyMeasure(today, k))}</strong> <small>${k === 'steps' || k === 'sleep' || (k === 'exercise' && today[k] >= 60) ? '' : unit}</small></button>`;
          })
          .join('')}</div>${healthChart()}`
      : '<p class="soft">Cet export contient uniquement des entraînements.</p>'
  }
- <p class="sub">Les tirets indiquent les mesures absentes. Le sommeil est regroupé par date de fin.</p>`;
+ <p class="sub">${today.rest === 0 ? 'Fréquence au repos indisponible pour cette journée. ' : ''}Les tirets indiquent les mesures absentes. Le sommeil est regroupé par date de fin.</p>`;
 }
 function healthSessions(ordered) {
   const linked = new Set();
