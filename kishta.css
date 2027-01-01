@@ -170,106 +170,72 @@
   }
 }
 
-/* L'hologramme garde les gestes de la version précédente. */
 .biosStage {
   position: relative;
   display: grid;
   place-items: center;
-  height: 245px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 1px solid #8e9df839;
+  border-radius: 20px;
   background:
-    radial-gradient(ellipse at 50% 75%, #62488a66, transparent 62%),
-    repeating-linear-gradient(0deg, transparent 0 11px, #b7abfb08 12px 13px), #11121f;
+    radial-gradient(ellipse at 50% 87%, #1d3768 0%, transparent 42%),
+    radial-gradient(ellipse at 48% 50%, #1b2045, #080b1d 75%);
 }
-.biosStage::after {
-  content: '';
+.biosStage::before {
   position: absolute;
+  content: '';
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(transparent 45%, #eadfff12 50%, transparent 55%) 0 0 / 100% 18px;
-  animation: biosScan 5s linear infinite;
+  background:
+    radial-gradient(1px 1px at 26px 52px, #bfe2ff, transparent) 0 0/78px 93px,
+    radial-gradient(1px 1px at 65px 17px, #baaaff, transparent) 0 0/103px 81px;
+  opacity: 0.54;
 }
-.biosCat {
-  width: min(100%, 350px);
-  height: 205px;
-  filter: drop-shadow(0 0 11px #9274ef7d);
+#kishta-canvas {
+  display: block;
+  position: relative;
+  width: min(100%, 395px);
+  height: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  filter: drop-shadow(0 0 7px #65a2ff77);
 }
-.biosCat svg {
-  width: 100%;
-  height: 100%;
+#kishta-canvas:active {
+  cursor: grabbing;
 }
-.biosCat[data-angle='0'] {
-  transform: scaleX(-1);
-}
-.catWalk {
-  animation: catBounce 0.65s ease-in-out infinite alternate;
-}
-.catLegA {
-  transform-origin: 106px 144px;
-  animation: catStep 0.65s ease-in-out infinite alternate;
-}
-.catLegB {
-  transform-origin: 162px 144px;
-  animation: catStep 0.65s ease-in-out infinite alternate-reverse;
-}
-.catTail {
-  transform-origin: 174px 123px;
-  animation: catTail 1.5s ease-in-out infinite alternate;
-}
-.biosStage[data-paused='true'] *,
-.biosStage[data-paused='true']::after {
-  animation-play-state: paused;
-}
-.biosHUD {
+.projector {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: #c3b6ff;
+  width: min(74%, 305px);
+  height: 12%;
+  border-radius: 50%;
+  bottom: 3%;
+  box-shadow:
+    0 0 15px #5477f4a6,
+    inset 0 0 17px #76adff70;
+  border: 1px solid #a7daffe6;
+}
+.projector::before,
+.projector::after {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  border: 1px solid #a3a9ff94;
+}
+.projector::after {
+  inset: -18%;
+  border-color: #82b5ff40;
+  border-style: dashed;
 }
 .biosControls {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 12px 0 16px;
-}
-.biosControls .btn {
-  flex: 1;
-  padding-inline: 8px;
+  justify-content: center;
+  gap: 12px;
+  margin: 15px 0 8px;
 }
 .biosControls .btn:nth-child(2) {
-  flex: 2;
+  min-width: 120px;
 }
-.biosMood {
-  color: var(--accent-color);
-  margin-bottom: 5px;
-  font-size: 14px;
-}
-.biosMood svg {
-  vertical-align: middle;
-  margin-right: 4px;
-}
-@keyframes catBounce {
-  to {
-    transform: translateY(-4px);
-  }
-}
-@keyframes catStep {
-  to {
-    transform: rotate(12deg);
-  }
-}
-@keyframes catTail {
-  to {
-    transform: rotate(-10deg);
-  }
-}
-@keyframes biosScan {
-  to {
-    background-position: 0 18px;
-  }
+.projectionPanel .sub {
+  text-align: center;
 }

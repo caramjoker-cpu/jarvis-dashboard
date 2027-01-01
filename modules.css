@@ -1,0 +1,555 @@
+.clubDashboard {
+  grid-column: 1/-1;
+}
+.clubDashboard.card {
+  padding-block: 16px;
+}
+.cupTabs,
+.clubFooter,
+.gameInfo,
+.chartHead,
+.healthTitle,
+.healthDate,
+.workout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cupTabs {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cupTabs .btn {
+  flex: auto;
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
+}
+.cupTabs [aria-pressed='true'] {
+  color: #ffb6bd;
+  background: #f871871a;
+  border-color: #f8718754;
+}
+.cupFeature {
+  margin: 12px 0 4px;
+  position: relative;
+  overflow: hidden;
+  padding: 22px;
+  border-radius: 17px;
+  background: linear-gradient(112deg, #30202f, #342336 55%, #5a293b);
+  isolation: isolate;
+}
+.cupFeature > div {
+  max-width: 76%;
+}
+.cupFeature small {
+  color: #ffb3bb;
+  font-weight: 650;
+}
+.cupFeature h2 {
+  margin: 10px 0;
+  font-size: clamp(20px, 2.5vw, 36px);
+}
+.cupFeature span {
+  font-size: 14px;
+  color: #e3c9d2;
+}
+.cupFeature svg {
+  position: absolute;
+  width: min(34%, 274px);
+  right: 0;
+  bottom: -12%;
+  z-index: -1;
+  mask-image: linear-gradient(to right, transparent, #000 38%);
+}
+.clubFooter {
+  gap: 4px;
+}
+.clubFooter span {
+  margin-right: auto;
+}
+.fixtures .game {
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+  --tag: #a8cdff;
+}
+.game[data-kind='europe'] {
+  --tag: #c7aeff;
+}
+.game[data-kind='portugal'] {
+  --tag: #94e2c5;
+}
+.game[data-kind='league'] {
+  --tag: #ffcd95;
+}
+.gameInfo {
+  justify-content: space-between;
+  font-size: 12px;
+  gap: 5px;
+  color: var(--tag);
+  flex-wrap: wrap;
+}
+.gameInfo time {
+  color: var(--muted);
+}
+.teams {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.teams b {
+  padding: 5px 10px;
+  background: #ffffff0b;
+  border-radius: 9px;
+  font:
+    600 16px Space,
+    sans-serif;
+  white-space: nowrap;
+}
+.teams strong {
+  font-weight: 600;
+}
+.teams strong:last-child {
+  text-align: right;
+}
+.clubDashboard summary {
+  font-weight: 650;
+}
+.healthMark,
+.workout i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #f07a9021;
+  color: #ff9daf;
+  flex: none;
+}
+.healthPanel {
+  background: radial-gradient(ellipse at 100% 0%, #82335238, transparent 58%), var(--panel);
+}
+.healthTitle h2,
+.sessionPanel h2 {
+  margin: 0 0 3px;
+}
+.healthIntro {
+  padding: 12px 0 22px;
+}
+.healthIntro ol {
+  padding-left: 22px;
+  margin-bottom: 0;
+}
+.healthIntro li {
+  padding: 5px;
+  color: #c9cbe1;
+  line-height: 1.55;
+}
+.healthIntro li::marker {
+  color: #ffacbd;
+  font-weight: 750;
+}
+.healthPanel details {
+  margin-top: 7px;
+}
+.healthDate {
+  margin-block: 18px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.healthDate label {
+  flex: 1;
+  min-width: 145px;
+}
+.healthDate input {
+  margin-top: 4px;
+  appearance: none;
+}
+.healthDate .btn {
+  font-size: 13px;
+}
+.indicators {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.indicators button {
+  background: #0e1020b5;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  text-align: left;
+}
+.indicators [aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.indicators button span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.indicators strong {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.healthChart {
+  margin-top: 20px;
+}
+.chartHead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.weekBars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 16px;
+}
+.weekBars button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.weekBars small {
+  font-size: clamp(10px, 1vw, 13px);
+}
+.weekBars span {
+  position: relative;
+  height: 84px;
+  border-radius: 7px;
+  background: #ffffff08;
+  width: 58%;
+  overflow: hidden;
+}
+.weekBars i {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 7px;
+  background: linear-gradient(var(--ink), transparent 158%);
+  opacity: 0.7;
+}
+.weekBars [aria-current] i {
+  opacity: 1;
+}
+.weekBars [aria-current] small {
+  color: var(--ink);
+  font-weight: 750;
+}
+.healthEmpty {
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  padding: 40px 10px;
+  text-align: center;
+  color: var(--muted);
+}
+.healthEmpty strong {
+  color: var(--text);
+}
+.workout {
+  padding-block: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.workout i {
+  background: #8cabe820;
+  color: #a8ceff;
+}
+.workout strong {
+  display: block;
+  font-size: 16px;
+  margin-block: 3px;
+}
+#sessions > .btn {
+  margin-top: 15px;
+}
+#healthProgress {
+  display: block;
+  width: 100%;
+  margin: 16px 0;
+  accent-color: var(--accent-color);
+}
+@media (min-width: 760px) and (max-width: 1049px) {
+  #cards :is(.healthPanel, .sessionPanel, .fixtures) {
+    grid-column: span 1;
+  }
+  .cupTabs .btn {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .teams {
+    font-size: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .indicators button {
+    padding: 9px;
+  }
+  .indicators button span {
+    font-size: 12px;
+  }
+  .cupTabs {
+    gap: 3px;
+  }
+  .weekBars small {
+    font-size: 10px;
+  }
+  .healthPanel.card,
+  .sessionPanel.card {
+    padding: 15px;
+  }
+  .cupFeature {
+    padding: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .cupTabs .btn {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .cupFeature > div {
+    max-width: 100%;
+  }
+  .cupFeature svg {
+    opacity: 0.42;
+  }
+}
+#bodyPanel {
+  grid-column: 1/-1;
+}
+.muscleHeader,
+.bodyTools,
+.period,
+.bodyDate,
+.routine,
+.targets button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.muscleHeader {
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.muscleHeader h2 {
+  margin: 0 auto 0 0;
+}
+.period {
+  gap: 2px;
+  background: #0e1020;
+  border-radius: 13px;
+  padding: 3px;
+}
+.period button,
+.resetPose {
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 44px;
+  padding-inline: 14px;
+  color: var(--muted);
+}
+.period button[aria-pressed='true'] {
+  color: #e2d9ff;
+  background: #342f50;
+  border-radius: 11px;
+}
+.bodyLayout {
+  display: grid;
+  grid-template-columns: 1.26fr 1fr;
+  gap: clamp(16px, 2.4vw, 36px);
+  align-items: center;
+}
+.anatomy {
+  min-width: 0;
+  background: #0b0e20;
+  border: 1px solid #ffffff14;
+  border-radius: 19px;
+  overflow: hidden;
+}
+.bodyStage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 50% 68%, #23375877, transparent 76%),
+    repeating-linear-gradient(90deg, transparent 0 31px, #98bbff0a 31px 32px),
+    repeating-linear-gradient(0deg, transparent 0 31px, #98bbff0a 31px 32px);
+  cursor: grab;
+  touch-action: pan-y;
+  gap: 5%;
+}
+.bodyStage canvas {
+  position: relative;
+  z-index: 1;
+  width: min(46%, 22dvh, 252px);
+  height: auto;
+  filter: drop-shadow(0 0 12px #80abff44);
+}
+.bodyStage::after {
+  content: '';
+  position: absolute;
+  inset: auto 10% 0;
+  height: 7%;
+  border-radius: 50%;
+  border: 1px solid #7eaaff44;
+  box-shadow:
+    inset 0 0 24px #89aefe20,
+    0 0 20px #849ef733;
+  background: radial-gradient(#5695ef2b, transparent);
+}
+.bodyTools {
+  gap: 1px;
+  padding: 8px;
+  justify-content: center;
+  margin-top: 3px;
+}
+.bodyTools select {
+  width: auto;
+  min-height: 44px;
+  font-size: 13px;
+  max-width: 45%;
+  margin-left: 10px;
+}
+.bodyLegend {
+  min-width: 0;
+}
+.bodyDate {
+  font-size: 14px;
+  color: var(--muted);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.bodyDate input {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+}
+.targets {
+  display: grid;
+  gap: 7px;
+}
+.targets button,
+.routine {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff03;
+  min-height: 51px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--text);
+}
+.targets button:disabled {
+  opacity: 1;
+  color: #afb4cc;
+}
+.targets button[aria-pressed='true'] {
+  border-color: var(--zone);
+}
+.targets i,
+.routine i {
+  height: 11px;
+  width: 11px;
+  border-radius: 50%;
+  background: var(--zone);
+  flex: none;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--zone), transparent 58%);
+}
+.targets button:disabled i {
+  background: none;
+  border: 2px solid var(--zone);
+  box-shadow: none;
+}
+.targets button small {
+  margin-left: auto;
+  color: var(--zone);
+  white-space: nowrap;
+  font-weight: 700;
+}
+.muscleNote {
+  display: block;
+  color: #a6aac5;
+  font-size: 12px;
+}
+#routineList {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+}
+.workout .tool {
+  margin-left: auto;
+}
+@media (min-width: 1050px) {
+  .indicators {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .indicators button {
+    padding: 10px;
+  }
+  .indicators button span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 980px) {
+  .bodyLayout {
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .targets button {
+    font-size: 13px;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .resetPose {
+    padding-inline: 6px;
+  }
+  .bodyTools select {
+    margin-left: 3px;
+  }
+  .bodyDate {
+    gap: 6px;
+  }
+  .period button {
+    padding-inline: 10px;
+  }
+  .bodyStage canvas {
+    width: 46%;
+  }
+}
+@media (max-width: 759px) {
+  .bodyLayout {
+    grid-template-columns: 1fr;
+  }
+  .bodyStage canvas {
+    max-width: 207px;
+  }
+  .muscleHeader .period {
+    order: 3;
+    flex: 1;
+  }
+  .muscleHeader button {
+    flex: auto;
+  }
+  .bodyTools select {
+    padding-inline: 4px;
+  }
+  .resetPose {
+    font-size: 12px;
+    padding: 0;
+  }
+  .bodyTools {
+    padding-inline: 2px;
+  }
+  .bodyTools button {
+    min-width: 44px;
+  }
+}

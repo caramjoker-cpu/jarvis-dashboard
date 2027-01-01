@@ -317,39 +317,9 @@ document.addEventListener('change', async (event) => {
   }
 });
 
-// Profil d’origine et vues de face et de dos pour les quatre orientations.
-const kishtaAngles = ['Profil droit', 'Face', 'Profil gauche', 'Dos'];
 let kishtaPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function kishtaHologram() {
-  const side = kishta.angle % 2 === 0;
-  const direction = kishtaAngles[kishta.angle];
-  const head = `<path d="M92 73 L94 28 L115 43 Q130 39 145 43 L166 28 L168 73 Q166 99 130 102 Q96 99 92 73Z"/>`;
-  const face = `<path d="M97 45 L108 51 M163 45 L152 51 M124 79 L130 84 L136 79 Z"/>
-    <path d="M115 80 l-33 -5 M115 86 l-32 6 M145 80 l33 -5 M145 86 l32 6" stroke-width="1.5"/>
-    <g fill="#baff9c" stroke="none"><circle cx="112" cy="68" r="4"/><circle cx="148" cy="68" r="4"/></g>`;
-  const body = `<path d="M106 92 Q74 151 88 168 Q130 185 172 168 Q186 151 154 92"/>
-    <path d="M107 129 L105 176 L122 176 L123 136 M153 129 L155 176 L138 176 L137 136"/>`;
-  const tail = `<path class="catTail" d="M162 164 Q222 145 208 90 Q204 82 202 90" fill="none" stroke-width="10"/>`;
-  const profile = `<path class="catTail" d="M173 124 Q233 122 213 56 Q201 35 196 58" fill="none" stroke-width="11"/>
-    <ellipse cx="135" cy="122" rx="60" ry="36"/>
-    <path class="catLegA" d="M96 145 L88 180 L104 180 L116 146Z"/>
-    <path class="catLegB" d="M155 145 L150 180 L167 180 L173 140Z"/>
-    <path d="M79 103 L57 91 L53 48 L75 63 L92 49 L115 91 L111 111Z"/>
-    <path d="M63 88 Q78 82 92 90" fill="none" stroke-width="2"/>
-    <g fill="#baff9c" stroke="none"><circle cx="68" cy="91" r="3.6"/><circle cx="96" cy="91" r="3.6"/></g>
-    <path d="M81 102 l5 4 l5 -4" fill="none" stroke-width="2"/>
-    <path d="M83 108 l-24 4 M90 108 l23 4" fill="none" stroke-width="1.5"/>`;
-  return `<div class="biosCat" data-angle="${kishta.angle}" role="img" aria-label="Hologramme de Kishta, ${direction}">
-    <svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs><linearGradient id="catFill" x1="0" x2="1" y1="0" y2="1">
-        <stop stop-color="#51edff" stop-opacity=".36"/><stop offset="1" stop-color="#2da6d6" stop-opacity=".07"/>
-      </linearGradient></defs>
-      <ellipse cx="131" cy="181" rx="79" ry="9" fill="none" stroke="#55dfff" stroke-dasharray="6 5" opacity=".7"/>
-      <g class="catWalk" fill="url(#catFill)" stroke="#78efff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-        ${side ? profile : kishta.angle === 1 ? tail + body + head + face : head + body + tail}
-      </g>
-    </svg>
-  </div><span class="biosHUD" aria-live="polite">${direction}</span>`;
+  return `<div class="projector"></div><canvas id="kishta-canvas" width="528" height="528" role="img" aria-label="Kishta, chat assis en trois dimensions"></canvas>`;
 }
 function kishtaPauseLabel() {
   return kishtaPaused ? icon('play', 18) + ' Animer' : icon('pause', 18) + ' Pause';
@@ -361,16 +331,13 @@ function kishtaBios() {
       <button class="btn" data-action="kishta-pause">${kishtaPauseLabel()}</button>
       <button class="btn" data-action="kishta-turn-right" aria-label="Pivoter Kishta vers la droite">${icon('rotate-cw')}</button>
     </div>
-    <div class="biosMood">
-      ${icon('crown', 18)} Humeur royale · Sieste maximale · Territoire sous contrôle
-    </div>
-    <div class="sub">Ces humeurs fictives sont là pour le plaisir.</div>`;
+    <div class="sub">Glisse le doigt sur Kishta pour la faire pivoter.</div>`;
 }
 function kishtaPage() {
   return (
+    card('Kishta · Hologramme', kishtaBios(), true, 'kishtaPanel projectionPanel') +
     card('Pâtée', `<div id="kishta-meals">${kishtaMeals()}</div>`, true, 'kishtaPanel') +
     card('Profil de Kishta', kishtaProfile(), true, 'kishtaPanel') +
-    card('Kishta BIOS · Hologramme', kishtaBios(), true, 'kishtaPanel') +
     card('Journal des anecdotes', kishtaJournal(), true, 'kishtaPanel')
   );
 }
@@ -407,13 +374,14 @@ document.addEventListener('click', (event) => {
     case 'kishta-turn-left':
     case 'kishta-turn-right': {
       const angle = (kishta.angle + (action === 'kishta-turn-left' ? 3 : 1)) % 4;
-      if (kishtaSave({ angle })) $('kishta-stage').innerHTML = kishtaHologram();
+      if (kishtaSave({ angle })) projection?.turn(action === 'kishta-turn-left' ? Math.PI / 2 : -Math.PI / 2);
       break;
     }
     case 'kishta-pause':
       kishtaPaused = !kishtaPaused;
       $('kishta-stage').dataset.paused = kishtaPaused;
       button.innerHTML = kishtaPauseLabel();
+      projection?.wake();
       break;
   }
 });

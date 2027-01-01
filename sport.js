@@ -102,6 +102,7 @@ function gymForm(names) {
       <label>Répétitions<input id="gym-reps" type="number" inputmode="numeric" min="1" max="100" value="${esc(x.reps)}" required></label>
       <label>Charge (kg)<input id="gym-weight" inputmode="decimal" maxlength="10" value="${esc(x.weight)}" required></label>
     </div>
+    <label class="gymNote">Zone de l’hologramme<select id="gym-target">${muscleChoices(x.target)}</select></label>
     <label class="gymNote">Note facultative<input id="gym-note" maxlength="180" placeholder="Ressenti, machine, variante…" value="${esc(x.note || '')}"></label>
     <div class="gymActions">
       <button class="btn primary" type="submit" data-action="gym-add">${icon(gymEdit ? 'check' : 'plus', 18)} ${gymEdit ? 'Enregistrer la correction' : 'Ajouter l’exercice'}</button>
@@ -196,6 +197,8 @@ function gymPage() {
   if (!names.has(gymFilter)) gymFilter = '';
   const choices = new Map([...names].sort((a, b) => a[0].localeCompare(b[0], 'fr')));
   return (
+    `<section class="card" id="bodyPanel">${muscleContent()}</section>` +
+    healthPage(ordered) +
     card(gymEdit ? 'Modifier l’exercice' : 'Journal de musculation', gymForm(names), true, 'gymPanel') +
     card(
       'Progression',
@@ -234,6 +237,7 @@ function gymRead() {
     reps: value('reps'),
     weight: value('weight'),
     note: value('note'),
+    target: value('target'),
   };
 }
 
@@ -256,6 +260,7 @@ function gymAdd() {
     reps: Number(fields.reps),
     weight: Number(weight),
     note: fields.note.trim(),
+    target: fields.target,
   };
   if (!entry.exercise) {
     $('gym-exercise').focus();
@@ -278,6 +283,10 @@ function gymAdd() {
   gymSelection = gymName(entry.exercise);
   if (gymFilter) gymFilter = gymSelection;
   if (!edited) gymLimit = gymPageSize;
+  if (entry.date <= gymDate()) {
+    muscleDate = entry.date === gymDate() ? '' : entry.date;
+    isolated = '';
+  }
   render();
   toast(edited ? 'Exercice modifié.' : 'Exercice ajouté.');
 }

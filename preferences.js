@@ -124,11 +124,11 @@ function settingsPage() {
       `<p class="soft">Enregistre dans Fichiers tes rendez-vous, fiches EPS, séances, favoris, le profil et le journal de Kishta, ainsi que ta ville.</p>
     <div class="row"><button class="btn primary" data-action="backup">${icon('download', 17)} Exporter</button>
     <button class="btn" data-action="restore">${icon('upload', 17)} Restaurer</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
-    <p class="sub">Le fichier JSON contient tes données personnelles en clair, y compris la photo. Garde-le en lieu sûr. L’adresse du service de trains et les brouillons sont exclus.</p>`,
+    <p class="sub">Le fichier JSON contient tes données personnelles en clair, y compris la photo. Garde-le en lieu sûr. Les données importées de Santé, l’adresse du service de trains et les brouillons sont exclus.</p>`,
       true,
     ) +
     card(
-      'JARVIS · 0.12',
+      'JARVIS · 0.13',
       `<p class="soft">Dans Safari, touche Partager puis Sur l’écran d’accueil. Ouvre JARVIS une première fois avec Internet pour préparer le mode hors ligne.</p>
     <p id="cacheStatus" class="sub" role="status">${cacheStatus}</p>
     <label class="motion"><input type="checkbox" id="motion" ${document.body.classList.contains('static') ? 'checked' : ''}> Suspendre les animations de l’orbe</label>
@@ -151,6 +151,7 @@ function makeBackup() {
     events: personalEvents,
     lessons: epsLessons,
     gym: gymEntries,
+    routines: completed,
     links: deezerLinks,
     kishta,
   };
@@ -214,6 +215,7 @@ function checkBackup(b) {
   )
     return false;
   if (!Array.isArray(b.links) || b.links.length > 12 || !b.links.every(validShortcut)) return false;
+  if (b.routines !== undefined && !validRoutines(b.routines)) return false;
   const k = b.kishta;
   if (!record(k) || !Array.isArray(k.history) || !Array.isArray(k.anecdotes)) return false;
   const normalized = normalizeKishta(k);
@@ -231,6 +233,7 @@ function restoreBackup(b) {
     [scheduleKey, b.events],
     [epsStorageKey, b.lessons],
     [gymKey, b.gym],
+    [routineKey, b.routines ?? completed],
     [deezerKey, b.links],
     [kishtaKey, normalizeKishta(b.kishta)],
   ].map(([key, v]) => [key, JSON.stringify(v)]);
@@ -279,7 +282,7 @@ document.addEventListener('change', async (e) => {
   if (!e.target.isConnected) return;
   modal(
     'Restaurer la sauvegarde',
-    `<p>${b.events.length} rendez-vous · ${Object.keys(b.lessons).length} fiches EPS · ${b.gym.length} exercices · ${b.links.length} favoris · profil de Kishta</p>
+    `<p>${b.events.length} rendez-vous · ${Object.keys(b.lessons).length} fiches EPS · ${b.gym.length} exercices · ${b.routines?.length ?? 0} séances · ${b.links.length} favoris · profil de Kishta</p>
   <p class="soft">Cette opération remplace tes données locales et ferme les brouillons. Exporte d’abord une copie si tu souhaites les conserver.</p>
   <div class="row"><button class="btn" data-action="close">Annuler</button><button class="btn danger" id="confirmRestore">Remplacer mes données</button></div>`,
   );

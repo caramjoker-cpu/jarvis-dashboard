@@ -356,6 +356,158 @@ async function offline(browser, server) {
   console.log('✓ Réouverture hors ligne sans serveur sous /jarvis-dashboard/ et index.html');
 }
 
+async function modules(page, url) {
+  const { zipSync, strToU8 } = require('../assets/fflate.js');
+  const failures = [];
+  page.on('pageerror', (e) => failures.push(e.message));
+  page.setDefaultTimeout(20000);
+  await page.clock.setFixedTime(new Date('2026-10-12T10:00:00+02:00'));
+  const tab = (name) => page.locator(`#nav [data-tab="${name}"]`).tap();
+  const tap = (selector) => page.locator(selector).tap();
+  const action = (id) => tap(`[data-action="${id}"]`);
+  const areas = () => page.locator('#bodyFront').getAttribute('aria-label');
+  const reply = (route, json) => route.fulfill({ json, headers: { 'Access-Control-Allow-Origin': '*' } });
+  await page.route('https://site.api.espn.com/**', (r) => {
+    const past = !r.request().url().includes('fixture=true');
+    const event = (name, date) => ({
+      league: { name },
+      date,
+      competitions: [
+        {
+          status: { type: { completed: past } },
+          competitors: [
+            { homeAway: 'home', team: { id: '1929', displayName: 'Benfica' }, score: { value: 2 } },
+            { homeAway: 'away', team: { id: '2', displayName: 'FC Porto' }, score: { value: 1 } },
+          ],
+        },
+      ],
+    });
+    return reply(r, {
+      team: { id: '1929' },
+      events: past
+        ? [event('Taça de Portugal', '2026-10-10T18:00Z')]
+        : [event('UEFA Champions League', '2026-10-22T18:00Z'), event('Primeira Liga', '2026-10-19T18:00Z')],
+    });
+  });
+  await page.route('https://www.thesportsdb.com/**', (r) =>
+    reply(r, {
+      events: [
+        {
+          idLeague: '4509',
+          idHomeTeam: '134108',
+          strHomeTeam: 'Benfica',
+          strAwayTeam: 'Sporting CP',
+          dateEvent: '2026-10-13',
+          strTime: '18:30:00',
+        },
+      ],
+    }),
+  );
+  await page.addInitScript(() => {
+    if (!sessionStorage.fresh) {
+      localStorage.clear();
+      sessionStorage.fresh = '1';
+    }
+  });
+  await page.goto(url);
+  await page.locator('#sync:not(.spinning)').waitFor();
+  await tab('Benfica');
+  for (const [key, label] of Object.entries({
+    portugal: '2 – 1',
+    league: 'Sporting',
+    europe: 'Ligue des champions',
+    liga: 'Liga Portugal',
+  })) {
+    await tap('[data-cup="' + key + '"]');
+    assert.equal(await page.locator('.game').count(), 1, key);
+    assert.ok((await page.locator('.game').innerText()).includes(label), key);
+  }
+  await tab('Sport');
+  const save = async (types) => {
+    await action('log-session');
+    for (const type of types) await tap('#routineList input[value="' + type + '"]');
+    await tap('#saveRoutines');
+  };
+  assert.match(await areas(), /Aucune zone/);
+  await save(['push', 'full', 'pull']);
+  assert.match(await areas(), /Pectoraux, Triceps/);
+  assert.match(await areas(), /Épaules, Abdominaux/);
+  assert.match(await areas(), /Dos, Biceps/);
+  await tap('[data-isolate="push"]');
+  assert.doesNotMatch(await areas(), /Dos|Abdominaux/);
+  await save(['push', 'pull']);
+  assert.doesNotMatch(await areas(), /Pectoraux|Dos/);
+  await save(['full']);
+  assert.match(await areas(), /Aucune zone/);
+  await save(['pull']);
+  await tap('[data-rot="1"]');
+  assert.ok(await page.evaluate(() => viewAngle > 0));
+  await page.selectOption('#bodyBuild', 'athletic');
+  const xml = `<HealthData locale="fr_FR">
+ <Record type="HKQuantityTypeIdentifierStepCount" unit="count" sourceName="iPhone" value="2000" startDate="2026-10-12 08:00:00 +0200"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" unit="count" sourceName="Watch" value="2700" startDate="2026-10-12 08:00:00 +0200"/>
+ <Workout workoutActivityType="HKWorkoutActivityTypeRunning" startDate="2026-10-12 07:00:00 +0200" endDate="2026-10-12 07:40:00 +0200"><WorkoutStatistics type="HKQuantityTypeIdentifierDistanceWalkingRunning" sum="5800" unit="m"/></Workout>
+ <Workout workoutActivityType="HKWorkoutActivityTypeCycling" startDate="2026-10-11 08:00:00 +0200" endDate="2026-10-11 08:50:00 +0200"/>
+ </HealthData>`;
+  const zip = zipSync({
+    'apple_health_export/export_cda.xml': strToU8('<ignored/>'),
+    'apple_health_export/export.xml': strToU8(xml),
+    'routes/1.gpx': strToU8('ignored'),
+  });
+  await page.setInputFiles('#healthFile', {
+    name: 'export.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from(zip),
+  });
+  await page.check('#rememberHealth');
+  await tap('#acceptHealth');
+  await page.locator('#health-details').waitFor();
+  assert.deepEqual(
+    await page.evaluate(() => [
+      health.days[0].steps,
+      health.workouts[0].distance,
+      health.workouts[1].minutes,
+    ]),
+    [2700, 5.8, 50],
+  );
+  assert.match(await areas(), /Mollets/);
+  assert.equal(await page.evaluate(() => muscleColors(activations()).calf === routines.run.color), true);
+  await tap('[data-isolate="bike"]');
+  assert.equal(await page.evaluate(() => muscleColors(activations()).calf === routines.bike.color), true);
+  assert.equal(await page.locator('[data-isolate="bike"]').isEnabled(), true);
+  await tap('[data-period="1"]');
+  assert.equal(await page.locator('[data-isolate="bike"]').isEnabled(), false);
+  assert.equal(await page.locator('[data-isolate="run"]').isEnabled(), true);
+  const backup = await page.evaluate(() => makeBackup());
+  assert.deepEqual(backup.routines, [{ date: '2026-10-12', type: 'pull' }]);
+  assert.doesNotMatch(JSON.stringify(backup), /Running|2700/);
+  await page.reload();
+  await tab('Sport');
+  assert.equal(await page.inputValue('#bodyBuild'), 'athletic');
+  page.once('dialog', (d) => d.accept());
+  await action('health-clear');
+  assert.doesNotMatch(await areas(), /Mollets/);
+  assert.match(await areas(), /Dos, Biceps/);
+  await page.setInputFiles('#healthFile', {
+    name: 'export.xml',
+    mimeType: 'application/xml',
+    buffer: Buffer.from(xml),
+  });
+  await tap('#acceptHealth');
+  assert.match(await areas(), /Mollets/);
+  await page.reload();
+  await tab('Sport');
+  assert.doesNotMatch(await areas(), /Mollets/);
+  await tab('Kishta');
+  await action('kishta-pause');
+  await action('kishta-turn-right');
+  assert.equal(await page.getAttribute('#kishta-stage', 'data-paused'), 'true');
+  assert.deepEqual(failures, []);
+  console.log(
+    '✓ Quatre compétitions, carte musculaire, séances, Santé ZIP et XML, confidentialité et rotation de Kishta',
+  );
+}
+
 async function main() {
   const engine = process.env.BROWSER || 'chromium';
   assert.ok(['chromium', 'webkit'].includes(engine), 'BROWSER doit valoir chromium ou webkit');
@@ -374,10 +526,16 @@ async function main() {
       serviceWorkers: 'block',
     });
     await isolate(context, new URL(url).origin);
-    const first = await context.newPage();
-    await parcours(first, url);
-    await first.close();
-    await services(await context.newPage(), url);
+    if (!process.argv.includes('--modules')) {
+      const first = await context.newPage();
+      await parcours(first, url);
+      await first.close();
+      const connected = await context.newPage();
+      await services(connected, url);
+      await connected.close();
+    }
+    const additions = await context.newPage();
+    await modules(additions, url);
     await context.close();
     if (server) await offline(browser, server);
   } finally {

@@ -16,7 +16,7 @@ const tabs = {
   Accueil: ['layout-dashboard', 'Centre de contrôle'],
   Agenda: ['calendar-days', 'Mon agenda'],
   EPS: ['graduation-cap', 'Préparation EPS'],
-  Sport: ['dumbbell', 'Entraînement'],
+  Sport: ['activity', 'Santé et entraînements'],
   Benfica: ['football', 'SL Benfica'],
   Multimédia: ['audio-lines', 'Multimédia'],
   Kishta: ['cat', 'Kishta'],
@@ -111,6 +111,8 @@ function render() {
   };
   $('cards').innerHTML = pages[state.tab]();
   if (home) paintWeather();
+  mountKishtaProjection();
+  if (state.tab === 'Sport') mountBody();
 }
 function navigate(tab) {
   if (!Object.hasOwn(tabs, tab)) return;

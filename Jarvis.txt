@@ -1,10 +1,10 @@
-JARVIS 0.12.0 pour iPad
+JARVIS 0.13.0 pour iPad
 =======================
 
 Mettre à jour une installation existante
 ----------------------------------------
 Garde l’adresse habituelle de JARVIS et l’icône déjà installée. Les clés de
-stockage de la version 0.11 restent identiques. Une installation distincte ou
+stockage de la version 0.12 restent identiques. Une installation distincte ou
 un changement de domaine peut donner accès à un espace de stockage différent.
 
 1. Si tu as déjà des données, conserve une copie des informations importantes.
@@ -47,17 +47,55 @@ Au quotidien
 • Sport permet de reprendre un exercice, de le modifier et de consulter
   les records. Le graphique suit les 12 derniers jours d’entraînement de
   l’exercice, en charge ou en répétitions pour les exercices sans charge.
+• Dans Kishta, glisse le doigt sur le chat pour le faire pivoter. Pause
+  arrête l’animation. La photo du profil reste indépendante du modèle 3D.
 • Kishta suit les pâtées en jours calendaires de Paris. Si la dernière date
   affichée dans l’ancienne version était fictive, corrige-la ou supprime
   l’entrée dans l’historique. Une installation vierge démarre sans repas.
 • En écran partagé étroit, le bouton Plus donne accès aux autres espaces.
+
+Sport et Santé
+--------------
+Dans Sport, choisis Séance effectuée, indique la date et coche une ou
+plusieurs activités. Pour corriger une journée, ouvre le crayon de la
+séance ou sélectionne de nouveau la date. Décoche une activité pour la
+retirer. Les séances cochées sont incluses dans la sauvegarde globale.
+
+La carte colore les muscles associés aux séances et aux exercices du
+journal. Les détections par nom peuvent être corrigées dans le champ
+« Zone de l’hologramme ». Glisse le doigt sur le corps pour le faire
+pivoter ou utilise les flèches. Choisis une morphologie sous la silhouette.
+Le compteur indique le nombre de jours travaillés sur la période choisie.
+La couleur la plus récente l’emporte si plusieurs activités partagent
+une zone. Touche une activité pour l’isoler, puis à nouveau pour revenir.
+Cette carte est indicative. Elle ne mesure ni la fatigue ni la récupération.
+
+L’application web ne se synchronise pas automatiquement avec Santé.
+1. Sur l’iPhone, ouvre Santé, touche ta photo ou ton profil puis
+   « Exporter toutes les données Santé ». Garde le ZIP confidentiel.
+2. Transfère ce ZIP sur ton iPad avec AirDrop ou Fichiers.
+3. Dans Sport, sous « Ma santé », touche « Importer depuis Santé ».
+   Sélectionne le ZIP ou son fichier XML. Contrôle le résumé puis importe.
+4. Recommence pour actualiser les données. Le nouvel import remplace
+   l’ancien. Les courses et sorties vélo activent la carte automatiquement.
+   Pour une séance de musculation sans détail, renseigne le groupe dans
+   Jarvis. Les entrées Santé et les saisies Jarvis restent distinctes.
+
+L’import se fait sur cet appareil et couvre au maximum les 365 derniers
+jours de l’export. Le résumé disparaît au rechargement, sauf si tu choisis
+de le conserver en clair sur ce site. Les autres pages du même domaine
+peuvent alors y accéder. « Effacer l’import » retire le résumé sans toucher
+au journal Jarvis ou au fichier que tu as transféré sur l’iPad.
+Les totaux peuvent différer de Santé en présence de plusieurs appareils.
+Consulte « Confidentialité et calculs » pour les détails.
 
 Sauvegarder et restaurer
 ------------------------
 Dans Réglages, touche Exporter et conserve le fichier .json dans Fichiers.
 Il contient les données personnelles enregistrées, dont la photo de Kishta.
 Le fichier est en clair. Ne l’ajoute jamais au dépôt ou au site public.
-Les brouillons, les caches et l’adresse du service de trains sont exclus.
+Les imports Santé, les brouillons, les caches et l’adresse du service
+de trains sont exclus.
 
 Pour changer d’installation, exporte depuis l’ancienne, puis utilise
 Restaurer dans la nouvelle. Vérifie le résumé avant de remplacer les données.
@@ -76,7 +114,10 @@ et de Benfica sont signalées quand elles sont affichées depuis la mémoire.
 La consultation des départs en direct et des liens externes exige Internet.
 
 La météo utilise Open-Meteo. Le calendrier du Benfica utilise le relais
-existant et football-data.org. Deezer ouvre tes liens dans le service.
+existant, football-data.org, ESPN et TheSportsDB. Choisis une compétition
+pour filtrer le calendrier et les résultats. Les dates, horaires, tirages
+et résultats dépendent des publications des fournisseurs. Une alerte
+signale les sources indisponibles. Deezer ouvre tes liens dans le service.
 Aucune clé à ajouter au code. Pour Transilien, l’accès Horaires SNCF
 fonctionne sans configuration. L’affichage intégré demande l’adresse HTTPS
 d’un relais autorisant le site à lire sa réponse JSON. La clé PRIM reste
@@ -99,4 +140,5 @@ Les tests nécessitent Node.js et Playwright avec Chromium et WebKit.
   BROWSER=webkit node tests/parcours.cjs
 Ils lancent un serveur temporaire et utilisent des profils vides. Les
 réponses des services externes sont simulées. Les licences des polices
-et icônes sont dans assets/LICENCES.txt.
+et icônes sont dans assets/LICENCES.txt. L’import ZIP utilise fflate 0.8.2
+dont la licence MIT est fournie dans assets/fflate-LICENSE.txt.

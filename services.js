@@ -2,7 +2,7 @@
 // L'interface locale reste indépendante du chargement des trois services.
 const MINUTE = 60000;
 const BENFICA_ENDPOINT = 'https://jarvis-benfica.caramjoker.workers.dev/';
-const BENFICA_CACHE = 'jarvisBenficaCacheV061';
+const BENFICA_CACHE = 'jarvisBenficaV13';
 const WEATHER_CACHE = 'jarvisWeatherV11';
 const TRAIN_LINK = 'https://www.transilien.com/fr/horaires/prochains-departs';
 function validFootball(data) {
@@ -119,7 +119,12 @@ function replaceContents(id, markup) {
   el.innerHTML = markup;
   if (prev)
     Array.from(el.querySelectorAll('button,a'))
-      .find((x) => x.dataset.action === prev.dataset.action && x.href === prev.href)
+      .find(
+        (x) =>
+          x.dataset.action === prev.dataset.action &&
+          x.dataset.cup === prev.dataset.cup &&
+          x.href === prev.href,
+      )
       ?.focus({ preventScroll: true });
 }
 async function refresh(force = false) {
@@ -384,23 +389,6 @@ function departureBody() {
   <div class="row">${state.trainEndpoint ? '<button class="btn" data-action="trains-refresh">Actualiser</button>' : ''}${transilienLink()}<button class="btn" data-action="transit">Configurer</button></div>`;
 }
 
-async function getFootball(signal) {
-  const data = await requestJSON(BENFICA_ENDPOINT, signal);
-  if (!validFootball(data)) throw Error('Calendrier indisponible.');
-  return data;
-}
-function matchList(past = false) {
-  const source = football.data?.[past ? 'lastMatches' : 'nextMatches'] || [];
-  return source
-    .filter(
-      (m) =>
-        Number.isFinite(Date.parse(m.utcDate)) &&
-        (past || Date.parse(m.utcDate) > Date.now() - 2 * 3600000) &&
-        !(!past && /cancel|postponed/i.test(m.status)),
-    )
-    .sort((a, b) => (past ? -1 : 1) * (Date.parse(a.utcDate) - Date.parse(b.utcDate)))
-    .slice(0, 5);
-}
 function matchTime(m) {
   const d = new Date(m.utcDate);
   const date = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -409,42 +397,23 @@ function matchTime(m) {
 function team(name) {
   return /benfica/i.test(name) ? 'Benfica' : name || 'À confirmer';
 }
-function matchPreview() {
-  const m = matchList()[0];
+function matchPreview(m = matchList()[0]) {
   if (!m)
     return `<strong>Prochain match</strong><span class="soft">${football.data ? 'Date à confirmer' : esc(freshness(football))}</span>`;
   const days =
     (Date.parse(localDayKey(new Date(m.utcDate))) - Date.parse(localDayKey(new Date()))) / 86400000;
   const delta = Date.parse(m.utcDate) - Date.now();
   const label =
-    days >= 1
-      ? 'J−' + days
-      : m.status === 'SCHEDULED'
-        ? 'Aujourd’hui'
-        : delta <= 0
-          ? 'Match commencé'
-          : `Dans ${Math.floor(delta / 3600000)} h ${Math.floor(delta / MINUTE) % 60} min`;
+    m.status === 'LIVE'
+      ? 'En cours'
+      : days >= 1
+        ? 'J−' + days
+        : m.status === 'SCHEDULED'
+          ? 'Aujourd’hui'
+          : delta <= 0
+            ? 'Match commencé'
+            : `Dans ${Math.floor(delta / 3600000)} h ${Math.floor(delta / MINUTE) % 60} min`;
   return `<strong>${esc(team(m.home))} <span class="vs">–</span> ${esc(team(m.away))}</strong><span class="soft">${esc(matchTime(m))}</span><small>${stale(football) ? 'En mémoire · ' : ''}${label} · ${esc(m.competition || 'Prochain match')}</small>`;
-}
-function matchRows(past) {
-  return (
-    matchList(past)
-      .map(
-        (m) =>
-          `<div class="matchRow"><span class="sub">${esc(matchTime(m))} · ${esc(m.competition)}</span><strong>${esc(team(m.home))} <b>${past && Number.isInteger(m.homeScore) && Number.isInteger(m.awayScore) ? m.homeScore + ' – ' + m.awayScore : '–'}</b> ${esc(team(m.away))}</strong></div>`,
-      )
-      .join('') || '<p class="soft">Aucun match disponible.</p>'
-  );
-}
-function benficaPage() {
-  const standings = football.data?.standings || [];
-  const table = standings.length
-    ? `<table><thead><tr><th>Rang</th><th>Club</th><th>MJ</th><th>Pts</th></tr></thead><tbody>${standings.map((r) => `<tr class="${/benfica/i.test(r.team) ? 'club' : ''}"><td>${esc(r.position)}</td><td>${esc(r.team)}</td><td>${esc(r.played)}</td><td>${esc(r.points)}</td></tr>`).join('')}</tbody></table>`
-    : '<p class="soft">Classement indisponible.</p>';
-  return (
-    `<div class="clubColumn">${card('Prochain match', `<div class="preview">${matchPreview()}</div><p class="sub">football-data.org · ${esc(freshness(football))} · Heure locale</p><div class="row"><button class="btn" data-action="refresh-benfica">${icon('refresh-cw', 16)} Actualiser</button><a class="btn" href="https://www.slbenfica.pt/" target="_blank" rel="noopener noreferrer">Site officiel ${icon('external-link', 16)}</a></div>`, false, 'benfica') + card('Calendrier', matchRows(false)) + card('Derniers résultats', matchRows(true))}</div>` +
-    card('Liga Portugal · Classement', table, true, 'league')
-  );
 }
 document.addEventListener('click', (e) => {
   const action = e.target.closest('[data-action]')?.dataset.action;
