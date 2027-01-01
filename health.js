@@ -92,7 +92,9 @@ function healthDetails() {
 function healthSessions(ordered) {
   const sessions = (health?.workouts || []).map((w) => {
     const info = [
-      healthValue('exercise', w.minutes) + (w.minutes < 60 ? ' min' : ''),
+      w.marker
+        ? 'Activité du jour · Raccourcis'
+        : healthValue('exercise', w.minutes) + (w.minutes < 60 ? ' min' : ''),
       w.distance > 0 ? healthNumber(w.distance) + ' km' : '',
       w.active > 0 ? Math.round(w.active) + ' kcal' : '',
       w.hr ? Math.round(w.hr) + ' bpm' : '',

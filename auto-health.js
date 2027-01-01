@@ -25,7 +25,7 @@ if (connection) {
   healthDay = undefined;
 }
 function syncPanel() {
-  return `<div id="autoHealth"><div class="row"><button class="btn primary" data-hsync="setup">${icon('refresh-cw', 17)} ${connection ? 'Réglages de synchronisation' : 'Connecter Health Auto Export'}</button>
+  return `<div id="autoHealth"><div class="row"><button class="btn primary" data-hsync="setup">${icon('refresh-cw', 17)} ${connection ? 'Réglages de synchronisation' : 'Connecter Raccourcis'}</button>
  ${connection ? '<button class="btn" data-hsync="refresh">Actualiser</button>' : ''}</div>
  <p role="status" class="sub" id="syncLabel">${esc(connection ? syncLabel : 'Synchronisation facultative depuis ton iPhone via un relais privé.')}</p></div>`;
 }
@@ -40,10 +40,10 @@ function repaintHealth() {
 }
 function syncSetup() {
   modal(
-    'Health Auto Export',
+    'Raccourcis Apple · Synchronisation gratuite',
     connection
       ? `<p>${esc(connection.url)}</p><p>Lecture à l’ouverture, au retour et toutes les 15 minutes quand Jarvis est visible. La déconnexion retire la clé de cet appareil et rétablit l’import manuel éventuel. Arrête aussi les envois sur l’iPhone si tu veux interrompre la collecte.</p><button class="btn danger" data-hsync="stop">Déconnecter</button>`
-      : `<form class="stack" id="autoSetup"><p>Configure d’abord ton relais Cloudflare personnel et les deux automatisations sur l’iPhone. <a href="./sante.html" target="_blank" rel="noopener noreferrer">Guide de configuration</a> Les données transitent par ce relais et les résumés y restent chiffrés 30 jours après leur dernier envoi.</p>
+      : `<form class="stack" id="autoSetup"><p>Configure d’abord ton relais Cloudflare personnel et le raccourci gratuit sur l’iPhone. <a href="./sante.html" target="_blank" rel="noopener noreferrer">Guide de configuration</a> Les données transitent par ce relais et les résumés y restent chiffrés 30 jours après leur dernier envoi.</p>
  <label>Adresse HTTPS du relais<input id="syncUrl" type="url" required autocomplete="off" placeholder="https://mon-relais.exemple.workers.dev/health"></label>
  <label>Clé de lecture (READ_TOKEN)<input id="syncToken" type="password" required autocomplete="off" spellcheck="false"></label>
  <label class="motion"><input type="checkbox" id="saveSync"> Reconnecter cet appareil automatiquement</label>
@@ -96,7 +96,10 @@ async function pullHealth(c = connection, form = null, remember = false) {
           ),
       ) ||
       !data.workouts.every(
-        (w) => gymValidDate(w.date) && typeof w.kind === 'string' && Number.isFinite(w.minutes),
+        (w) =>
+          gymValidDate(w.date) &&
+          typeof w.kind === 'string' &&
+          (Number.isFinite(w.minutes) || (w.marker === true && w.minutes === null)),
       )
     )
       throw Error();
@@ -135,7 +138,7 @@ async function pullHealth(c = connection, form = null, remember = false) {
       syncPending = null;
       lastCheck = Date.now();
       if ($('syncLabel'))
-        $('syncLabel').textContent = connection ? syncLabel : 'Connexion facultative à Health Auto Export.';
+        $('syncLabel').textContent = connection ? syncLabel : 'Connexion facultative à Raccourcis Apple.';
     }
   }
 }

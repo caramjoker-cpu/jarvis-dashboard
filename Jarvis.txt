@@ -1,4 +1,4 @@
-JARVIS 0.15.0 pour iPad
+JARVIS 0.16.0 pour iPad
 =======================
 
 Mettre à jour une installation existante
@@ -92,7 +92,7 @@ Le verre suit les ajouts manuels du jour par portions de 25 cl. Le crayon
 permet de modifier le repère personnel de huit verres proposé au départ.
 L’hydratation saisie dans Jarvis est incluse dans la sauvegarde locale.
 
-Pour Health Auto Export, consulte le guide sante.html. Pour un import manuel,
+Pour Raccourcis Apple, consulte le guide sante.html. Pour un import manuel,
 1. Sur l’iPhone, ouvre Santé, touche ta photo ou ton profil puis
    « Exporter toutes les données Santé ». Garde le ZIP confidentiel.
 2. Transfère ce ZIP sur ton iPad avec AirDrop ou Fichiers.

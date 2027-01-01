@@ -39,6 +39,45 @@ function date(text) {
     return null;
   return d;
 }
+// Un envoi contient tous les totaux disponibles d'une même journée.
+// Les marqueurs de fin de course et vélo sont indépendants des mesures.
+function shortcut(payload) {
+  const d = date(payload.date);
+  if (!d || d !== payload.date) throw Error();
+  const at = Date.now();
+  if (payload.activite !== undefined) {
+    if (!['course', 'velo'].includes(payload.activite)) throw Error();
+    const run = payload.activite === 'course';
+    const session = { date: d, start: at, kind: run ? 'Running' : 'Cycling', minutes: null, marker: true };
+    return new Map([[(run ? 'r' : 'b') + d, { date: d, at, sessions: [session] }]]);
+  }
+  const row = { date: d, at };
+  const mappings = {
+    pas: 'steps',
+    kcal: 'active',
+    exercice: 'exercise',
+    km: 'distance',
+    repos: 'rest',
+    marche: 'walkHR',
+    kg: 'weight',
+    sommeil: 'sleep',
+  };
+  for (const [name, field] of Object.entries(mappings)) {
+    const value = payload[name];
+    if (value == null || value === '') continue;
+    const n =
+      typeof value === 'number'
+        ? value
+        : typeof value === 'string' && /^\d+(?:[.,]\d+)?$/.test(value)
+          ? Number(value.replace(',', '.'))
+          : NaN;
+    if (!Number.isFinite(n) || n < 0 || n > 1e7 || (['exercise', 'sleep'].includes(field) && n > 1440))
+      throw Error();
+    row[field] = Math.round(n * 100) / 100;
+  }
+  if (Object.keys(row).length === 2) throw Error();
+  return new Map([['m' + d, row]]);
+}
 function normalize({ metrics = [], workouts = [] }) {
   const parts = new Map(),
     now = Date.now();
@@ -160,8 +199,9 @@ export default {
         if (+req.headers.get('content-length') > 4000000) return respond(413, {});
         let parts;
         try {
-          const data = (await req.json()).data;
-          parts = normalize(data);
+          const body = await req.json();
+          const data = body.data;
+          parts = data === undefined ? shortcut(body) : normalize(data);
           if (
             !parts.size &&
             (data.metrics?.length || data.workouts?.length || (!data.metrics && !data.workouts))
@@ -177,8 +217,12 @@ export default {
       }
       const names = [];
       for (let i = -1; i < 30; i++)
-        for (const type of ['m', 'w']) names.push(type + dayOf(Date.now() - i * 86400000));
-      const values = await env.HEALTH.get(names, { type: 'text' });
+        for (const type of ['m', 'w', 'r', 'b']) names.push(type + dayOf(Date.now() - i * 86400000));
+      // Workers KV accepte au maximum 100 clés par appel.
+      const pages = await Promise.all(
+        [names.slice(0, 80), names.slice(80)].map((batch) => env.HEALTH.get(batch, { type: 'text' })),
+      );
+      const values = new Map([...pages[0], ...pages[1]]);
       const rows = new Map(),
         workouts = [];
       let measured = 0,
@@ -196,7 +240,13 @@ export default {
       return respond(200, {
         jarvis: 1,
         days,
-        workouts: workouts.sort((a, b) => b.start - a.start),
+        workouts: workouts
+          .filter(
+            (w) =>
+              !w.marker ||
+              !workouts.some((other) => !other.marker && other.kind === w.kind && other.date === w.date),
+          )
+          .sort((a, b) => b.start - a.start),
         measured,
         trained,
       });

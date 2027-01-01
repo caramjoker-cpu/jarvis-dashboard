@@ -62,7 +62,37 @@ assert.equal(result.days[0].sleep, 450);
 assert.equal(result.workouts.length, 1);
 assert.equal(result.workouts[0].minutes, 30);
 assert.ok(!JSON.stringify(result).includes('private'));
-console.log('Relais OK');
+const shortcut = (data) =>
+  worker.fetch(
+    new Request(url, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.WRITE_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }),
+    env,
+  );
+for (const bad of [
+  { date },
+  { date, pas: -1 },
+  { date, pas: '4500 pas' },
+  { date, activite: 'other' },
+  { pas: 234 },
+])
+  assert.equal((await shortcut(bad)).status, 422);
+for (const row of [
+  { date, pas: 1234 },
+  { date, pas: 9876, kg: '72,4', repos: 55, km: 4.7 },
+  { date, activite: 'velo' },
+  { date, activite: 'velo' },
+  { date, activite: 'course' },
+])
+  assert.equal((await shortcut(row)).status, 200);
+const fresh = await (await get(env.JARVIS_ORIGIN, env.READ_TOKEN)).json();
+assert.equal(fresh.days[0].steps, 9876);
+assert.equal(fresh.days[0].weight, 72.4);
+assert.equal(fresh.workouts.length, 2);
+assert.equal(fresh.workouts.find((w) => w.kind === 'Cycling').minutes, null);
+console.log('Raccourcis et relais OK');
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 const browser = await engine.launch({
   executablePath: engine === webkit ? webkit.executablePath() : process.env.CHROMIUM_PATH,
