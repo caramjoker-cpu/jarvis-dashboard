@@ -252,17 +252,21 @@ function refreshBody() {
   panel.innerHTML = muscleContent();
   mountBody();
 }
-function editSessions(day = muscleDate || gymDate(), preset) {
+function isStrength(id) {
+  return ['push', 'pull', 'full'].includes(id);
+}
+function editSessions(day = muscleDate || gymDate(), preset, strengthOnly = false) {
   modal(
-    'Séances effectuées',
-    `<label class="stack">Date<input type="date" id="sessionDay" required value="${esc(day)}" max="${gymDate()}"></label>
+    strengthOnly ? 'Muscles travaillés' : 'Séances effectuées',
+    `<label class="stack">Date<input type="date" id="sessionDay" ${strengthOnly ? 'disabled' : ''} required value="${esc(day)}" max="${gymDate()}"></label>
  <div id="routineList"></div>
- <p class="sub">Coche les séances terminées. Décoche une séance pour la retirer. Jarvis inclut déjà les exercices du journal, les courses et les sorties à vélo importées de Santé.</p>
+ <p class="sub">${strengthOnly ? 'Choisis les groupes travaillés ce jour-là pour colorer ton hologramme.' : 'Coche les séances terminées.'} Décoche une séance pour la retirer. Jarvis inclut déjà les exercices du journal, les courses et les sorties à vélo importées de Santé.</p>
  <div class="row"><button id="saveRoutines" class="btn primary">Enregistrer</button><button class="btn" data-action="close">Annuler</button></div>`,
   );
   function fill() {
     const date = $('sessionDay').value;
     $('routineList').innerHTML = Object.entries(routines)
+      .filter(([id]) => !strengthOnly || isStrength(id))
       .map(
         ([id, r]) =>
           `<label class="routine" style="--zone:${r.color}"><input type="checkbox" value="${id}" ${(date === day && preset === id) || completed.some((x) => x.date === date && x.type === id) ? 'checked' : ''}><i></i>${r.title}</label>`,
@@ -277,7 +281,7 @@ function editSessions(day = muscleDate || gymDate(), preset) {
   $('saveRoutines').onclick = () => {
     const date = $('sessionDay').value;
     if (!$('sessionDay').reportValidity() || !gymValidDate(date)) return;
-    const rows = completed.filter((x) => x.date !== date);
+    const rows = completed.filter((x) => x.date !== date || (strengthOnly && !isStrength(x.type)));
     const position = (box) =>
       Number(box.dataset.order) || completed.findIndex((x) => x.type === box.value && x.date === date);
     const checked = [...$('routineList').querySelectorAll('input:checked')].sort(
@@ -351,5 +355,6 @@ document.addEventListener('click', (e) => {
     refreshBody();
   }
   if (action === 'log-session') editSessions();
+  if (button.dataset.strengthDay) editSessions(button.dataset.strengthDay, undefined, true);
   if (session) editSessions(session);
 });

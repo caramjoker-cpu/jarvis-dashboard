@@ -90,7 +90,20 @@ function healthDetails() {
  <p class="sub">Les tirets indiquent les mesures absentes. Le sommeil est regroupé par date de fin.</p>`;
 }
 function healthSessions(ordered) {
+  const linked = new Set();
   const sessions = (health?.workouts || []).map((w) => {
+    if (w.marker && w.kind === 'TraditionalStrengthTraining') {
+      const groups = completed.filter((r) => r.date === w.date && isStrength(r.type));
+      linked.add(w.date);
+      return {
+        date: w.date,
+        source: 'Apple Watch · Raccourcis',
+        name: groups.map((r) => routines[r.type].title).join(' / ') || 'Musculation',
+        info: groups.length ? 'Groupes renseignés' : 'Muscles à préciser',
+        symbol: 'activity',
+        strength: true,
+      };
+    }
     const info = [
       w.marker
         ? 'Activité du jour · Raccourcis'
@@ -104,7 +117,8 @@ function healthSessions(ordered) {
       : w.kind.replace(/([a-z])([A-Z])/g, '$1 $2');
     return { date: w.date, source: 'Santé', name, info: info.join(' · '), symbol: 'activity' };
   });
-  for (const r of completed)
+  for (const r of completed) {
+    if (linked.has(r.date) && isStrength(r.type)) continue;
     sessions.push({
       date: r.date,
       name: routines[r.type].title,
@@ -113,6 +127,7 @@ function healthSessions(ordered) {
       info: 'Séance effectuée',
       manual: true,
     });
+  }
   const gymDays = new Map();
   for (const x of ordered) {
     if (!gymDays.has(x.date)) gymDays.set(x.date, []);
@@ -147,7 +162,7 @@ function healthSessions(ordered) {
       .slice(0, sessionLimit)
       .map(
         (s) =>
-          `<div class="workout"><i>${icon(s.symbol, 20)}</i><div><small>${healthDate(s.date)} · ${s.source}</small><strong>${esc(s.name)}</strong><span class="soft">${esc(s.info)}</span></div>${s.manual ? `<button data-session="${s.date}" class="tool" aria-label="Modifier les séances du ${healthDate(s.date)}">${icon('pencil', 17)}</button>` : ''}</div>`,
+          `<div class="workout"><i>${icon(s.symbol, 20)}</i><div><small>${healthDate(s.date)} · ${s.source}</small><strong>${esc(s.name)}</strong><span class="soft">${esc(s.info)}</span></div>${s.strength ? `<button class="btn" data-strength-day="${s.date}">Muscles</button>` : s.manual ? `<button data-session="${s.date}" class="tool" aria-label="Modifier les séances du ${healthDate(s.date)}">${icon('pencil', 17)}</button>` : ''}</div>`,
       )
       .join('') +
     (sessions.length > sessionLimit

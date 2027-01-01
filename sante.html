@@ -64,16 +64,21 @@ function date(text) {
   return d;
 }
 // Un envoi contient tous les totaux disponibles d&#x27;une même journée.
-// Les marqueurs de fin de course et vélo sont indépendants des mesures.
+// Les marqueurs de fin d’entraînement sont indépendants des mesures.
 function shortcut(payload) {
   const d = date(payload.date);
   if (!d || d !== payload.date) throw Error();
   const at = Date.now();
   if (payload.activite !== undefined) {
-    if (![&#x27;course&#x27;, &#x27;velo&#x27;].includes(payload.activite)) throw Error();
-    const run = payload.activite === &#x27;course&#x27;;
-    const session = { date: d, start: at, kind: run ? &#x27;Running&#x27; : &#x27;Cycling&#x27;, minutes: null, marker: true };
-    return new Map([[(run ? &#x27;r&#x27; : &#x27;b&#x27;) + d, { date: d, at, sessions: [session] }]]);
+    const kinds = {
+      course: [&#x27;r&#x27;, &#x27;Running&#x27;],
+      velo: [&#x27;b&#x27;, &#x27;Cycling&#x27;],
+      musculation: [&#x27;s&#x27;, &#x27;TraditionalStrengthTraining&#x27;],
+    };
+    if (typeof payload.activite !== &#x27;string&#x27; || !Object.hasOwn(kinds, payload.activite)) throw Error();
+    const [prefix, kind] = kinds[payload.activite];
+    const session = { date: d, start: at, kind, minutes: null, marker: true };
+    return new Map([[prefix + d, { date: d, at, sessions: [session] }]]);
   }
   const row = { date: d, at };
   const mappings = {
@@ -241,7 +246,7 @@ export default {
       }
       const names = [];
       for (let i = -1; i &lt; 30; i++)
-        for (const type of [&#x27;m&#x27;, &#x27;w&#x27;, &#x27;r&#x27;, &#x27;b&#x27;]) names.push(type + dayOf(Date.now() - i * 86400000));
+        for (const type of [&#x27;m&#x27;, &#x27;w&#x27;, &#x27;r&#x27;, &#x27;b&#x27;, &#x27;s&#x27;]) names.push(type + dayOf(Date.now() - i * 86400000));
       // Workers KV accepte au maximum 100 clés par appel.
       const pages = await Promise.all(
         [names.slice(0, 80), names.slice(80)].map((batch) =&gt; env.HEALTH.get(batch, { type: &#x27;text&#x27; })),
@@ -296,8 +301,15 @@ export default {
 <li><code>sommeil</code> attend une durée totale en minutes déjà calculée. Ne cumule pas les phases de sommeil avec le temps au lit. Garde l’import manuel si tu ne disposes pas de ce total.</li></ul></details>
 <h3>Automatiser l’envoi</h3>
 <p>Exécute le raccourci une première fois, iPhone déverrouillé, pour autoriser les accès nécessaires. Dans Automatisation → + → App, choisis une app que tu ouvres souvent, par exemple Santé, puis « Est ouverte » → « Exécuter immédiatement » → Jarvis Santé. Tu peux aussi utiliser « Heure de la journée » en soirée. Un iPhone verrouillé peut empêcher la lecture. En cas d’échec, relance le raccourci après déverrouillage. Les données reflètent le dernier envoi réussi.</p>
-<details><summary>Course et vélo avec une Apple Watch</summary>
-<p>Si le déclencheur « Exercice Apple Watch » est disponible, configure une automatisation à la fin d’une course. Reprends les actions Date, Formater et POST, avec uniquement <code>date</code> et le champ Texte <code>activite</code> égal à <code>course</code>. Duplique pour le vélo en choisissant le type correspondant et la valeur <code>velo</code>. Il s’agit d’un indicateur par activité et par jour, sans durée ni distance. Les envois répétés ne doublent pas ce marqueur. Sans ce déclencheur, garde « Séance effectuée » dans Jarvis.</p></details></section>
+</section>
+<section id="montre"><h2>4 bis · À la fin d’un exercice Apple Watch</h2>
+<p>Configure d’abord le relais des étapes 2 et 3. Sur l’iPhone jumelé à la montre, prépare un raccourci par activité.</p>
+<ol><li>Crée « Jarvis Course ». Reprends uniquement les actions Date actuelle, Formater la date et Obtenir le contenu de l’URL de l’étape 4. Garde le même en-tête privé et la méthode POST.</li>
+<li>Dans le corps JSON, garde deux champs Texte. Pour <code>date</code>, insère la date formatée <code>yyyy-MM-dd</code>. Pour <code>activite</code>, saisis <code>course</code>. Ne mets aucun champ de mesure.</li>
+<li>Duplique ce raccourci pour « Jarvis Vélo » et « Jarvis Musculation ». Remplace <code>course</code> par <code>velo</code> et <code>musculation</code> respectivement.</li>
+<li>Dans Raccourcis → Automatisation → + → Exercice Apple Watch, sélectionne la fin de l’exercice et le type Course. Choisis « Exécuter immédiatement » puis « Jarvis Course ». Répète pour le vélo et la musculation avec les raccourcis correspondants. Choisis les types que tu lances sur la montre. Si ta version ne propose pas de filtre adapté, lance le raccourci correspondant à la main.</li>
+<li>Après avoir connecté l’iPad, termine un exercice sur la montre et autorise l’accès au relais sur l’iPhone si demandé. Attends une minute puis actualise Sport → Santé. Dans Dernières séances, touche <b>Muscles</b> pour la musculation. Coche les groupes travaillés puis enregistre. Tu peux modifier ce choix sur l’iPad.</li></ol>
+<p>Jarvis retient une activité de chaque type par jour, datée du jour de l’envoi. La course et le vélo colorent directement la carte. Ces raccourcis ne transmettent ni durée, ni distance, ni fréquence cardiaque de la séance. Les groupes choisis restent sur l’iPad.</p></section>
 <section><h2>5 · Connecter l’iPad</h2>
 <p>Dans Jarvis 0.16, ouvre Sport → Santé → Connecter Raccourcis. Indique l’adresse du relais et READ_TOKEN seul. La reconnexion automatique conserve cette clé en clair dans le stockage du site. Toute autre application de la même origine peut y accéder. Privilégie une origine privée dédiée et un appareil de confiance. Sans cette option, reconnecte-toi après rechargement.</p>
 <p>Jarvis relit le relais à l’ouverture, au retour et toutes les 15 minutes au premier plan. Compare les horodatages et les pas avec Santé après quelques minutes. En cas d’erreur 422, vérifie les unités, le format JSON et le regroupement quotidien. Les séances importées ne contiennent pas le détail des muscles. Les courses et sorties vélo reconnues colorent la carte.</p>

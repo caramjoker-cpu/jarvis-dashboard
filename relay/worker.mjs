@@ -40,16 +40,21 @@ function date(text) {
   return d;
 }
 // Un envoi contient tous les totaux disponibles d'une même journée.
-// Les marqueurs de fin de course et vélo sont indépendants des mesures.
+// Les marqueurs de fin d’entraînement sont indépendants des mesures.
 function shortcut(payload) {
   const d = date(payload.date);
   if (!d || d !== payload.date) throw Error();
   const at = Date.now();
   if (payload.activite !== undefined) {
-    if (!['course', 'velo'].includes(payload.activite)) throw Error();
-    const run = payload.activite === 'course';
-    const session = { date: d, start: at, kind: run ? 'Running' : 'Cycling', minutes: null, marker: true };
-    return new Map([[(run ? 'r' : 'b') + d, { date: d, at, sessions: [session] }]]);
+    const kinds = {
+      course: ['r', 'Running'],
+      velo: ['b', 'Cycling'],
+      musculation: ['s', 'TraditionalStrengthTraining'],
+    };
+    if (typeof payload.activite !== 'string' || !Object.hasOwn(kinds, payload.activite)) throw Error();
+    const [prefix, kind] = kinds[payload.activite];
+    const session = { date: d, start: at, kind, minutes: null, marker: true };
+    return new Map([[prefix + d, { date: d, at, sessions: [session] }]]);
   }
   const row = { date: d, at };
   const mappings = {
@@ -217,7 +222,7 @@ export default {
       }
       const names = [];
       for (let i = -1; i < 30; i++)
-        for (const type of ['m', 'w', 'r', 'b']) names.push(type + dayOf(Date.now() - i * 86400000));
+        for (const type of ['m', 'w', 'r', 'b', 's']) names.push(type + dayOf(Date.now() - i * 86400000));
       // Workers KV accepte au maximum 100 clés par appel.
       const pages = await Promise.all(
         [names.slice(0, 80), names.slice(80)].map((batch) => env.HEALTH.get(batch, { type: 'text' })),

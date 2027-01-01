@@ -85,12 +85,14 @@ for (const row of [
   { date, activite: 'velo' },
   { date, activite: 'velo' },
   { date, activite: 'course' },
+  { date, activite: 'musculation' },
+  { date, activite: 'musculation' },
 ])
   assert.equal((await shortcut(row)).status, 200);
 const fresh = await (await get(env.JARVIS_ORIGIN, env.READ_TOKEN)).json();
 assert.equal(fresh.days[0].steps, 9876);
 assert.equal(fresh.days[0].weight, 72.4);
-assert.equal(fresh.workouts.length, 2);
+assert.equal(fresh.workouts.length, 3);
 assert.equal(fresh.workouts.find((w) => w.kind === 'Cycling').minutes, null);
 console.log('Raccourcis et relais OK');
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
@@ -134,6 +136,21 @@ try {
   assert.equal(await p.evaluate(() => health.days[0].steps), 9876);
   assert.equal(await p.locator('[data-isolate=run]').isEnabled(), true);
   assert.ok(!JSON.stringify(await p.evaluate(() => makeBackup())).includes(env.READ_TOKEN));
+  assert.equal(await p.locator('[data-isolate=push]').isEnabled(), false);
+  const button = p.locator('[data-strength-day]');
+  assert.equal(await button.count(), 1);
+  await button.tap();
+  assert.equal(await p.locator('#routineList input').count(), 3);
+  await p.locator('#routineList input[value=push]').tap();
+  await p.locator('#saveRoutines').tap();
+  assert.equal(await p.locator('[data-isolate=push]').isEnabled(), true);
+  assert.equal(await p.locator('#sessions .workout').count(), 3);
+  await button.tap();
+  await p.locator('#routineList input[value=push]').tap();
+  await p.locator('#routineList input[value=pull]').tap();
+  await p.locator('#saveRoutines').tap();
+  assert.equal(await p.locator('[data-isolate=push]').isEnabled(), false);
+  assert.equal(await p.locator('[data-isolate=pull]').isEnabled(), true);
   fail = true;
   await p.locator('[data-hsync=refresh]').tap();
   await p.waitForFunction(() => document.querySelector('#syncLabel').textContent.includes('impossible'));
