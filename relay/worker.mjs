@@ -176,14 +176,16 @@ export default {
       'Access-Control-Allow-Headers': 'Authorization',
     };
     const respond = (status, obj) => Response.json(obj, { status, headers });
+    // Codes fixes uniquement, sans données reçues ni détails internes.
+    const fail = (status, erreur) => respond(status, { status, erreur });
     const origin = req.headers.get('Origin');
-    if (origin && origin !== env.JARVIS_ORIGIN) return respond(403, {});
+    if (origin && origin !== env.JARVIS_ORIGIN) return fail(403, 'ORIGINE');
     if (origin) headers['Access-Control-Allow-Origin'] = origin;
     const url = new URL(req.url);
-    if (url.pathname !== '/health' || url.search) return respond(404, {});
+    if (url.pathname !== '/health' || url.search) return fail(404, 'ADRESSE');
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     const write = req.method === 'POST';
-    if (!write && req.method !== 'GET') return respond(405, {});
+    if (!write && req.method !== 'GET') return fail(405, 'METHODE');
     const secrets = [env.READ_TOKEN, env.WRITE_TOKEN, env.STORAGE_KEY];
     if (
       !env.HEALTH ||
@@ -191,29 +193,38 @@ export default {
       new Set(secrets).size !== 3 ||
       !secrets.every((s) => /^[a-f0-9]{64}$/.test(s))
     )
-      return respond(503, {});
+      return fail(503, 'CONFIGURATION');
     const token = 'Bearer ' + (write ? env.WRITE_TOKEN : env.READ_TOKEN);
     const auth = req.headers.get('authorization') || '';
+    if (!auth) return fail(401, 'AUTORISATION_ABSENTE');
+    if (!/^Bearer [a-f0-9]{64}$/.test(auth)) return fail(401, 'FORMAT_BEARER');
     const bytes = enc.encode(auth);
     if (bytes.length !== token.length || !crypto.subtle.timingSafeEqual(bytes, enc.encode(token)))
-      return respond(401, {});
+      return fail(401, write ? 'CLE_ECRITURE' : 'CLE_LECTURE');
     try {
       const key = await cryptKey(env.STORAGE_KEY);
       if (write) {
-        if (!req.headers.get('content-type')?.includes('application/json')) return respond(415, {});
-        if (+req.headers.get('content-length') > 4000000) return respond(413, {});
-        let parts;
+        if (req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json')
+          return fail(415, 'TYPE_JSON');
+        if (+req.headers.get('content-length') > 4000000) return fail(413, 'TAILLE');
+        let parts, body;
         try {
-          const body = await req.json();
+          body = await req.json();
+        } catch {
+          return fail(400, 'JSON_INVALIDE');
+        }
+        try {
+          if (body.data === undefined && (!body.date || date(body.date) !== body.date))
+            return fail(422, 'DATE');
           const data = body.data;
           parts = data === undefined ? shortcut(body) : normalize(data);
           if (
             !parts.size &&
             (data.metrics?.length || data.workouts?.length || (!data.metrics && !data.workouts))
           )
-            return respond(422, {});
+            return fail(422, 'DONNEES');
         } catch {
-          return respond(422, {});
+          return fail(422, 'DONNEES');
         }
         for (const [name, value] of parts) {
           await env.HEALTH.put(name, await seal(key, name, value), { expirationTtl: 30 * 86400 });
@@ -256,7 +267,7 @@ export default {
         trained,
       });
     } catch {
-      return respond(503, {});
+      return fail(503, 'STOCKAGE');
     }
   },
 };

@@ -200,14 +200,16 @@ export default {
       &#x27;Access-Control-Allow-Headers&#x27;: &#x27;Authorization&#x27;,
     };
     const respond = (status, obj) =&gt; Response.json(obj, { status, headers });
+    // Codes fixes uniquement, sans données reçues ni détails internes.
+    const fail = (status, erreur) =&gt; respond(status, { status, erreur });
     const origin = req.headers.get(&#x27;Origin&#x27;);
-    if (origin &amp;&amp; origin !== env.JARVIS_ORIGIN) return respond(403, {});
+    if (origin &amp;&amp; origin !== env.JARVIS_ORIGIN) return fail(403, &#x27;ORIGINE&#x27;);
     if (origin) headers[&#x27;Access-Control-Allow-Origin&#x27;] = origin;
     const url = new URL(req.url);
-    if (url.pathname !== &#x27;/health&#x27; || url.search) return respond(404, {});
+    if (url.pathname !== &#x27;/health&#x27; || url.search) return fail(404, &#x27;ADRESSE&#x27;);
     if (req.method === &#x27;OPTIONS&#x27;) return new Response(null, { status: 204, headers });
     const write = req.method === &#x27;POST&#x27;;
-    if (!write &amp;&amp; req.method !== &#x27;GET&#x27;) return respond(405, {});
+    if (!write &amp;&amp; req.method !== &#x27;GET&#x27;) return fail(405, &#x27;METHODE&#x27;);
     const secrets = [env.READ_TOKEN, env.WRITE_TOKEN, env.STORAGE_KEY];
     if (
       !env.HEALTH ||
@@ -215,29 +217,38 @@ export default {
       new Set(secrets).size !== 3 ||
       !secrets.every((s) =&gt; /^[a-f0-9]{64}$/.test(s))
     )
-      return respond(503, {});
+      return fail(503, &#x27;CONFIGURATION&#x27;);
     const token = &#x27;Bearer &#x27; + (write ? env.WRITE_TOKEN : env.READ_TOKEN);
     const auth = req.headers.get(&#x27;authorization&#x27;) || &#x27;&#x27;;
+    if (!auth) return fail(401, &#x27;AUTORISATION_ABSENTE&#x27;);
+    if (!/^Bearer [a-f0-9]{64}$/.test(auth)) return fail(401, &#x27;FORMAT_BEARER&#x27;);
     const bytes = enc.encode(auth);
     if (bytes.length !== token.length || !crypto.subtle.timingSafeEqual(bytes, enc.encode(token)))
-      return respond(401, {});
+      return fail(401, write ? &#x27;CLE_ECRITURE&#x27; : &#x27;CLE_LECTURE&#x27;);
     try {
       const key = await cryptKey(env.STORAGE_KEY);
       if (write) {
-        if (!req.headers.get(&#x27;content-type&#x27;)?.includes(&#x27;application/json&#x27;)) return respond(415, {});
-        if (+req.headers.get(&#x27;content-length&#x27;) &gt; 4000000) return respond(413, {});
-        let parts;
+        if (req.headers.get(&#x27;content-type&#x27;)?.split(&#x27;;&#x27;)[0].trim().toLowerCase() !== &#x27;application/json&#x27;)
+          return fail(415, &#x27;TYPE_JSON&#x27;);
+        if (+req.headers.get(&#x27;content-length&#x27;) &gt; 4000000) return fail(413, &#x27;TAILLE&#x27;);
+        let parts, body;
         try {
-          const body = await req.json();
+          body = await req.json();
+        } catch {
+          return fail(400, &#x27;JSON_INVALIDE&#x27;);
+        }
+        try {
+          if (body.data === undefined &amp;&amp; (!body.date || date(body.date) !== body.date))
+            return fail(422, &#x27;DATE&#x27;);
           const data = body.data;
           parts = data === undefined ? shortcut(body) : normalize(data);
           if (
             !parts.size &amp;&amp;
             (data.metrics?.length || data.workouts?.length || (!data.metrics &amp;&amp; !data.workouts))
           )
-            return respond(422, {});
+            return fail(422, &#x27;DONNEES&#x27;);
         } catch {
-          return respond(422, {});
+          return fail(422, &#x27;DONNEES&#x27;);
         }
         for (const [name, value] of parts) {
           await env.HEALTH.put(name, await seal(key, name, value), { expirationTtl: 30 * 86400 });
@@ -280,7 +291,7 @@ export default {
         trained,
       });
     } catch {
-      return respond(503, {});
+      return fail(503, &#x27;STOCKAGE&#x27;);
     }
   },
 };
