@@ -51,7 +51,11 @@ async function isolate(context, origin) {
     [
       'trains.example',
       {
-        paris: [{ line: 'H', scheduled: '00:09', expected: '00:12', status: 'delayed' }],
+        paris: [
+          { line: 'H', scheduled: '00:09', expected: '00:12', status: 'delayed' },
+          { line: 'H', time: '00:14' },
+          { line: 'RER C', time: '00:19' },
+        ],
         pontoise: [{ line: 'RER C', time: '00:15', status: 'cancelled' }],
       },
     ],
@@ -314,7 +318,13 @@ async function services(page, url) {
   await click('[data-action="train-endpoint"]');
   await page.locator('.departure').first().waitFor();
   assert.equal(await page.locator('#trainHome .lineH').count(), 1);
-  assert.equal(await page.locator('#trainHome .lineC').count(), 1);
+  assert.equal(await page.locator('#trainHome .lineC').count(), 2);
+  const paris = page.locator('#trainHome .directions > div:first-child');
+  assert.match(await paris.innerText(), /00:19/);
+  assert.doesNotMatch(await paris.innerText(), /00:14/);
+  await click('[data-action=trains]');
+  assert.match(await page.locator('#departures').innerText(), /00:14/);
+  await click('#modal [data-action=close]');
   assert.match(await page.locator('#trainHome').innerText(), /00:12/);
   assert.match(await page.locator('#trainHome').innerText(), /\+3 min/);
   assert.match(await page.locator('#trainHome').innerText(), /Supprimé/);

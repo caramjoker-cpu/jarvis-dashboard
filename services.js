@@ -349,20 +349,29 @@ function parseTrain(t) {
 function badge(line) {
   return line ? `<span class="lineBadge line${line}" aria-label="Ligne ${line}">${line}</span>` : '';
 }
-function trainList(limit) {
+function trainList(preview = false) {
   return `<div class="directions">${['paris', 'pontoise']
     .map((key) => {
-      const rows = trains.data[key]
+      const upcoming = trains.data[key]
         .filter((t) => t.expected > Date.now() - MINUTE)
-        .sort((a, b) => a.expected - b.expected)
-        .slice(0, limit);
+        .sort((a, b) => a.expected - b.expected);
+      // Garder le prochain passage de chaque ligne, même après plusieurs H consécutifs.
+      const byLine = preview && key === 'paris' && upcoming.every((t) => t.line);
+      const rows = byLine
+        ? upcoming.filter((t, i) => upcoming.findIndex((other) => other.line === t.line) === i)
+        : upcoming.slice(0, preview ? 2 : 12);
+      const missing = byLine
+        ? ['H', 'C'].filter((line) => !rows.some((t) => t.line === line))
+            .map((line) => `<div class="departure">${badge(line)}<span class="sub">Non annoncé</span></div>`)
+            .join('')
+        : '';
       const list = rows
         .map(
           (t) =>
-            `<div class="departure ${t.cancelled ? 'cancelled' : ''}">${badge(t.line)}<b>${parisClock.format(t.expected)}</b><span class="${t.note === 'À l’heure' ? 'ok' : t.note === 'Annoncé' || t.note === 'Théorique' ? 'sub' : 'alert'}">${esc(t.note)}</span>${limit > 2 ? `<small>${esc(t.destination)}</small>` : ''}</div>`,
+            `<div class="departure ${t.cancelled ? 'cancelled' : ''}">${badge(t.line)}<b>${parisClock.format(t.expected)}</b><span class="${t.note === 'À l’heure' ? 'ok' : t.note === 'Annoncé' || t.note === 'Théorique' ? 'sub' : 'alert'}">${esc(t.note)}</span>${!preview ? `<small>${esc(t.destination)}</small>` : ''}</div>`,
         )
         .join('');
-      return `<div><div class="direction">${icon('arrow-right', 16)}${cap(key)}</div>${list || '<p class="sub">Aucun départ annoncé.</p>'}</div>`;
+      return `<div><div class="direction">${icon('arrow-right', 16)}${cap(key)}</div>${list + missing || '<p class="sub">Aucun départ annoncé.</p>'}</div>`;
     })
     .join('')}</div>`;
 }
@@ -380,13 +389,13 @@ function trainPreview() {
     );
   return (
     intro +
-    trainList(2) +
+    trainList(true) +
     `<div class="sub ${stale(trains) ? 'alert' : ''}">${esc(freshness(trains))} · Heures de Paris</div>`
   );
 }
 function departureBody() {
   return `<p class="soft">Franconville – Le Plessis-Bouchard · Lignes H et C</p>
-  ${trains.data ? trainList(12) : ''}
+  ${trains.data ? trainList() : ''}
   <p class="soft">${state.trainEndpoint ? esc(freshness(trains)) + ' · Heures de Paris' : 'Tu peux consulter les horaires sur Transilien ou connecter ton service pour afficher les départs ici.'}</p>
   <div class="row">${state.trainEndpoint ? '<button class="btn" data-action="trains-refresh">Actualiser</button>' : ''}${transilienLink()}<button class="btn" data-action="transit">Configurer</button></div>`;
 }

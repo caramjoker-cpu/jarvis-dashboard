@@ -1,4 +1,4 @@
-JARVIS Horizon 0.19.0 pour iPad, téléphone et ordinateur
+JARVIS Horizon 0.19.1 pour iPad, téléphone et ordinateur
 ======================================================
 
 Mettre à jour une installation existante

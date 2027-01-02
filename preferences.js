@@ -130,7 +130,7 @@ function settingsPage() {
       true,
     ) +
     card(
-      'JARVIS · 0.19.0',
+      'JARVIS · 0.19.1',
       `<p class="soft">Dans Safari, touche Partager puis Sur l’écran d’accueil. Ouvre JARVIS une première fois avec Internet pour préparer le mode hors ligne.</p>
     <p id="cacheStatus" class="sub" role="status">${cacheStatus}</p>
     <div class="row"><a class="btn" href="./actualiser.html">Vérifier les mises à jour en ligne</a></div>
