@@ -54,7 +54,8 @@ async function isolate(context, origin) {
         paris: [
           { line: 'H', scheduled: '00:09', expected: '00:12', status: 'delayed' },
           { line: 'H', time: '00:14' },
-          { line: 'RER C', time: '00:19' },
+          { time: '00:16' },
+          { line: 'STIF:Line::C01727:', time: '00:19' },
         ],
         pontoise: [{ line: 'RER C', time: '00:15', status: 'cancelled' }],
       },
@@ -323,6 +324,7 @@ async function services(page, url) {
   assert.match(await paris.innerText(), /00:19/);
   assert.doesNotMatch(await paris.innerText(), /00:14/);
   await click('[data-action=trains]');
+  assert.match(await page.locator('#departures').innerText(), /Prévu à 00:09/);
   assert.match(await page.locator('#departures').innerText(), /00:14/);
   await click('#modal [data-action=close]');
   assert.match(await page.locator('#trainHome').innerText(), /00:12/);

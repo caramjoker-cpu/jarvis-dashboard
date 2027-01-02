@@ -316,16 +316,24 @@ function departureTime(value) {
   const diff = minutes(value) - minutes(parisClock.format(now));
   return Math.floor(now / MINUTE) * MINUTE + (diff < -720 ? diff + 1440 : diff) * MINUTE;
 }
+function trainLine(t) {
+  // Référentiel des lignes Île-de-France Mobilités, y compris les références SIRI.
+  for (const field of [t.line, t.lineName, t.route, t.routeName, t.lineCode, t.lineRef, t.LineRef]) {
+    const raw = String(field?.value ?? field ?? '').trim().toUpperCase();
+    if (/\bC01727\b/.test(raw)) return 'C';
+    if (/\bC01737\b/.test(raw)) return 'H';
+    const match = raw.match(/(?:^|RER|TRANSILIEN|[\s:-])([CH])\b/);
+    if (match) return match[1];
+  }
+  return '';
+}
 function parseTrain(t) {
   if (!t || typeof t !== 'object') return null;
   const planned = departureTime(t.scheduled);
   const expected = [t.expected, t.time, t.scheduled].map(departureTime).find(Number.isFinite);
   if (!Number.isFinite(expected)) return null;
   const delay = Math.round((expected - planned) / MINUTE);
-  const raw = String(t.line || t.lineName || t.route || t.routeName || t.lineCode || '')
-    .trim()
-    .toUpperCase();
-  const line = raw.match(/(?:^|RER|TRANSILIEN|\s)([CH])\b/)?.[1] || '';
+  const line = trainLine(t);
   const status = String(t.status || '').trim();
   const labels = {
     ontime: 'À l’heure',
@@ -344,7 +352,7 @@ function parseTrain(t) {
       : Object.hasOwn(labels, status.toLowerCase())
         ? labels[status.toLowerCase()]
         : status || 'Annoncé';
-  return { expected, line, note, cancelled, destination: String(t.destination || '') };
+  return { planned, expected, line, note, cancelled, destination: String(t.destination || '') };
 }
 function badge(line) {
   return line ? `<span class="lineBadge line${line}" aria-label="Ligne ${line}">${line}</span>` : '';
@@ -356,19 +364,24 @@ function trainList(preview = false) {
         .filter((t) => t.expected > Date.now() - MINUTE)
         .sort((a, b) => a.expected - b.expected);
       // Garder le prochain passage de chaque ligne, même après plusieurs H consécutifs.
-      const byLine = preview && key === 'paris' && upcoming.every((t) => t.line);
-      const rows = byLine
-        ? upcoming.filter((t, i) => upcoming.findIndex((other) => other.line === t.line) === i)
-        : upcoming.slice(0, preview ? 2 : 12);
-      const missing = byLine
-        ? ['H', 'C'].filter((line) => !rows.some((t) => t.line === line))
+      const byLine = preview && key === 'paris';
+      const lines = ['H', 'C'];
+      let rows = preview ? upcoming.slice(0, 2) : upcoming;
+      if (byLine) {
+        rows = lines.map((line) => upcoming.find((t) => t.line === line)).filter(Boolean);
+        // Un départ sans ligne ne doit jamais masquer un H ou un C identifié.
+        rows.push(...upcoming.filter((t) => !t.line).slice(0, 2 - rows.length));
+        rows.sort((a, b) => a.expected - b.expected);
+      }
+      const missing = byLine && rows.length < 2 && rows.every((t) => t.line)
+        ? lines.filter((line) => !rows.some((t) => t.line === line))
             .map((line) => `<div class="departure">${badge(line)}<span class="sub">Non annoncé</span></div>`)
             .join('')
         : '';
       const list = rows
         .map(
           (t) =>
-            `<div class="departure ${t.cancelled ? 'cancelled' : ''}">${badge(t.line)}<b>${parisClock.format(t.expected)}</b><span class="${t.note === 'À l’heure' ? 'ok' : t.note === 'Annoncé' || t.note === 'Théorique' ? 'sub' : 'alert'}">${esc(t.note)}</span>${!preview ? `<small>${esc(t.destination)}</small>` : ''}</div>`,
+            `<div class="departure ${t.cancelled ? 'cancelled' : ''}">${badge(t.line)}<b>${parisClock.format(t.expected)}</b><span class="${t.note === 'À l’heure' ? 'ok' : t.note === 'Annoncé' || t.note === 'Théorique' ? 'sub' : 'alert'}">${esc(t.note)}</span>${!preview ? `<small>${[esc(t.destination), Number.isFinite(t.planned) && t.planned !== t.expected ? 'Prévu à ' + parisClock.format(t.planned) : ''].filter(Boolean).join(' · ')}</small>` : ''}</div>`,
         )
         .join('');
       return `<div><div class="direction">${icon('arrow-right', 16)}${cap(key)}</div>${list + missing || '<p class="sub">Aucun départ annoncé.</p>'}</div>`;
