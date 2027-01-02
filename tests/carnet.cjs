@@ -29,6 +29,7 @@ async function check() {
     const section = (key) => p.locator(`[data-life=section][data-id="${key}"]`).tap();
     const snapshot = () => p.evaluate(() => makeBackup());
     const add = async (title) => {
+      await click('quick-entry');
       await p.fill('#quickTitle', title);
       await p.locator('#quick button:last-child').tap();
     };
@@ -102,6 +103,11 @@ async function check() {
     await click('start');
     assert.equal(await p.textContent('#remaining'), '00:30');
     await p.reload();
+    assert.equal(await p.locator('#remaining, #overview input, #top [data-action=commands]').count(), 0);
+    assert.ok(await p.isHidden('#running'));
+    assert.ok(await p.isVisible('.dayTile'));
+    await tab('Carnet');
+    await section('timer');
     assert.equal(await p.textContent('#remaining'), '00:30');
     await click('start');
     await p.clock.setFixedTime(new Date('2027-01-02T18:25:01+01:00'));

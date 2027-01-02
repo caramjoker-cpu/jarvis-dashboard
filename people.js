@@ -97,7 +97,10 @@ const people = (() => {
     closeModal();
     if (state.tab === 'Proches') render();
     else if (state.tab === 'Agenda' && !courseOpen) render();
-    else mount();
+    else {
+      mount();
+      dailyProgress.refresh();
+    }
     return true;
   }
   const update = (p) => commit(list.map((x) => (x.id === p.id ? p : x)));
@@ -312,10 +315,35 @@ const people = (() => {
       <h3>Échanges</h3>${rows.join('') || '<p class="soft">Aucun échange enregistré.</p>'}</div>`,
     );
   }
+  const contacted = (p, date) => p.log.some((x) => x.date === date);
   function log(p, x) {
+    if (!p && !list.length) {
+      modal(
+        'Mes proches',
+        `<div class="stack"><span class="soft">Ajoute un premier proche pour noter vos appels, messages et rencontres.</span>
+        <button class="btn primary" data-person="new">${icon('user-round-plus', 18)} Ajouter un proche</button></div>`,
+      );
+      return;
+    }
+    const picker = p
+      ? ''
+      : `<label>Avec qui ?
+      <select name="person">${[...list]
+        .sort(
+          (a, b) =>
+            Number(contacted(a, day)) - Number(contacted(b, day)) ||
+            Number(due(b)) - Number(due(a)) ||
+            byName(a, b),
+        )
+        .map(
+          (item) =>
+            `<option value="${item.id}">${esc(item.name)}${contacted(item, day) ? ' · échange aujourd’hui' : ''}</option>`,
+        )
+        .join('')}</select></label>`;
     modal(
-      (x ? 'Modifier l’échange avec ' : 'Échange avec ') + p.name,
+      !p ? 'Noter un échange' : (x ? 'Modifier l’échange avec ' : 'Échange avec ') + p.name,
       `<form id="talkForm" class="stack" autocomplete="off">
+      ${picker}
       <div class="talkKinds" role="group" aria-label="Type d’échange">${Object.entries(kinds)
         .map(
           ([k, [name, mark]]) => `<label>
@@ -324,9 +352,9 @@ const people = (() => {
         .join('')}</div>
       <label>Date<input type="date" name="date" value="${x?.date || day}" max="${day}" required></label>
       <label>Note (facultatif)<textarea rows="3" name="note" maxlength="1000" placeholder="À retenir pour la prochaine fois…">${esc(x?.note)}</textarea></label>
-      <div class="row"><button class="btn primary">Enregistrer</button>${x ? '<button type="button" class="btn danger" id="deleteTalk">Supprimer</button>' : ''}</div></form>`,
+      <div class="row"><button class="btn primary">Enregistrer</button>${x ? '<button type="button" class="btn danger" id="deleteTalk">Supprimer</button>' : ''}${!p ? '<button type="button" class="btn" data-tab="Proches">Mes proches</button>' : ''}</div></form>`,
     );
-    const others = p.log.filter((item) => item.id !== x?.id);
+    const others = (person) => person.log.filter((item) => item.id !== x?.id);
     $('talkForm').onsubmit = (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -337,11 +365,12 @@ const people = (() => {
         note: f.get('note').trim(),
       };
       if (!isDay(entry.date) || entry.date > gymDate()) return;
-      if (update({ ...p, log: [entry, ...others] })) toast('Échange enregistré.');
+      const person = p || get(f.get('person'));
+      if (person && update({ ...person, log: [entry, ...others(person)] })) toast('Échange enregistré.');
     };
     if (x)
       $('deleteTalk').onclick = () => {
-        if (confirm('Supprimer cet échange ?')) update({ ...p, log: others });
+        if (confirm('Supprimer cet échange ?')) update({ ...p, log: others(p) });
       };
   }
   document.addEventListener('input', (e) => {
@@ -400,6 +429,9 @@ const people = (() => {
       case 'edit':
         editor(p);
         break;
+      case 'today':
+        log();
+        break;
       case 'log':
         log(
           p,
@@ -438,6 +470,7 @@ const people = (() => {
     agendaField,
     eventPerson,
     agendaItems,
+    contactedOn: (date) => list.filter((p) => contacted(p, date)).length,
     countOn: (date) => reminders(date).length,
     add: () => editor(),
     valid,

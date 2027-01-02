@@ -1,4 +1,4 @@
-JARVIS Horizon 0.18.0 pour iPad, téléphone et ordinateur
+JARVIS Horizon 0.19.0 pour iPad, téléphone et ordinateur
 ======================================================
 
 Mettre à jour une installation existante
@@ -37,14 +37,31 @@ Au quotidien
 • Dans Réglages, choisis Aurore, Alpages ou Crépuscule. La sélection est
   immédiate. Ton prénom est facultatif. Pour calmer les effets, coche
   « Réduire les animations ». Le réglage d’iPadOS est aussi respecté.
-• Touche l’heure ou la loupe pour trouver une action. Avec un clavier,
-  utilise ⌘ K. L’icône en haut à droite ouvre l’horloge avec l’orbe animé.
+• Touche l’heure pour trouver une action. Avec un clavier,
+  utilise ⌘ K ou Ctrl K. L’icône en haut à droite ouvre l’horloge avec l’orbe animé.
 • Touche la météo pour voir les cinq jours, les températures, le vent et les
   risques de pluie. Le réglage de la ville se trouve dans Réglages.
-• Tape « Conseil demain à 16h30 » ou « Dos biceps lundi à 19h » sur
-  l’accueil. Vérifie la destination, la date et les heures avant de
+• Touche le + en haut, puis tape « Conseil demain à 16h30 » ou
+  « Dos biceps lundi à 19h ». Vérifie la destination, la date et les heures avant de
   valider. La reconnaissance de mots clés et d’horaires se fait sur
   l’appareil. Sans horaire, tu peux créer une tâche et la rendre prioritaire.
+• La carte Ma journée montre les progrès du jour. Touche les curseurs
+  pour choisir tes trois objectifs. Le pourcentage au centre est la
+  moyenne des trois anneaux, chacun plafonné à 100 %. Les compteurs
+  repartent à zéro à minuit, heure locale. Les historiques sont conservés.
+• Touche Hydratation pour ajouter ou retirer des verres de 25 cl.
+  Le compteur et l’objectif sont communs avec Sport.
+• Touche Nutrition pour noter un repas ou une collation. Par défaut,
+  Jarvis compte les repas enregistrés, avec une cible de trois par jour.
+  Tu peux choisir un objectif de calories consommées ou de protéines.
+  Seules les quantités que tu saisis sont additionnées. Les calories
+  dépensées dans Santé et les compléments restent séparés du journal.
+  Utilise la date pour consulter un autre jour et le crayon pour
+  corriger ou supprimer un repas.
+• Touche Proches sur la carte pour noter un échange. L’objectif initial
+  est de contacter une personne par jour. Un proche compte une fois
+  même en cas de plusieurs appels, messages ou rencontres. Les rappels
+  et rendez-vous à venir ne comptent pas comme échanges.
 • Touche Tâches à côté d’Agenda pour les prochaines priorités. Dans Carnet,
   touche un intitulé pour le modifier, le reporter au lendemain ou l’effacer.
   L’agenda présente aussi les tâches. Le fichier .ics garde les événements.
@@ -58,7 +75,7 @@ Au quotidien
 • Dans Objectifs, choisis une unité et une cible. Les touches + et −
   ajustent le total manuellement. Le Journal garde une page par date et
   l’enregistre à chaque modification sur cet appareil.
-• Dans Focus, choisis librement une tâche et une durée de 1 à 180 minutes.
+• Dans Carnet > Focus, choisis librement une tâche et une durée de 1 à 180 minutes.
   Une session se termine à l’heure prévue même si tu changes d’espace.
   À la réouverture, Jarvis comptabilise la session arrivée à échéance.
   Aucune alarme système n’est programmée en arrière-plan.
@@ -179,10 +196,12 @@ Sauvegarder et restaurer
 Dans Réglages, touche Exporter et conserve le fichier .json dans Fichiers.
 Il contient les données personnelles enregistrées, dont la photo de Kishta,
 le carnet, le journal, les lectures, le décor, les sessions terminées,
-les proches, leurs notes et les compléments avec leur historique.
+les proches, leurs notes, les compléments avec leur historique,
+le journal des repas et les objectifs de Ma journée.
 Une sauvegarde antérieure à Horizon laisse le carnet existant intact.
 Une sauvegarde antérieure à la version 0.18 laisse les proches et les
-compléments existants intacts.
+compléments existants intacts. Les sauvegardes antérieures à la version
+0.19 préservent les repas et les objectifs de nutrition et de contact.
 Le fichier est en clair. Ne l’ajoute jamais au dépôt ou au site public.
 Les imports Santé, les clés du relais, la session Focus en cours, les
 brouillons, les caches et l’adresse du service de trains sont exclus.
@@ -232,6 +251,8 @@ Les tests nécessitent Node.js et Playwright avec Chromium et WebKit.
   BROWSER=webkit node tests/carnet.cjs
   node tests/proches.cjs
   BROWSER=webkit node tests/proches.cjs
+  node tests/progression.cjs
+  BROWSER=webkit node tests/progression.cjs
 Ils lancent un serveur temporaire et utilisent des profils vides. Les
 réponses des services externes sont simulées. Les licences des polices
 et icônes sont dans assets/LICENCES.txt. L’import ZIP utilise fflate 0.8.2

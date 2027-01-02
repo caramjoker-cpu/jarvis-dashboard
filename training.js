@@ -31,7 +31,8 @@ function refreshSportDay() {
 }
 function waterContent() {
   const now = water.days[gymDate()] || 0;
-  return `<div class="volumeTitle"><h3>${icon('droplets', 18)} Hydratation</h3><button data-water="goal" class="tool" aria-label="Régler l’objectif d’eau">${icon('pencil', 16)}</button></div>
+  const title = state.tab === 'Sport' ? 'Hydratation' : `Objectif · ${water.goal} verre${water.goal > 1 ? 's' : ''}`;
+  return `<div class="volumeTitle"><h3>${icon('droplets', 18)} ${title}</h3><button data-water="goal" class="tool" aria-label="Régler l’objectif d’eau">${icon('pencil', 16)}</button></div>
  <div class="waterRow"><div class="glass" aria-hidden="true"><div id="fillGlass" style="height:${Math.min(100, (100 * now) / water.goal)}%"></div></div><div><span class="sub">Aujourd’hui</span><div id="drinkTotal" data-day="${gymDate()}" aria-live="polite">${gymNumber(now * 0.25)} L <small>/ ${gymNumber(water.goal * 0.25)} L</small></div>
  <div class="waterActions">${[-1, 1, 2].map((n) => `<button data-water="${n}" class="btn" aria-label="${n > 0 ? '+' + n : '−1'} · ${n > 0 ? 'Ajouter' : 'Retirer'} ${Math.abs(n) * 25} cl" ${now + n < 0 || now + n > 99 ? 'disabled' : ''}>${n > 0 ? '+' + n : '−'}</button>`).join('')}</div>
  <span class="sub">1 verre = 25 cl</span></div></div>`;

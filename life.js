@@ -163,8 +163,7 @@ const life = (() => {
   }
   function init() {
     document.body.dataset.theme = data.theme;
-    $('quick').firstElementChild.innerHTML = icon('plus', 20);
-    $('quick').lastElementChild.innerHTML = icon('arrow-right', 19);
+    document.querySelector('#top [data-life="quick-entry"]').innerHTML = icon('plus', 22);
     $('orb').style.setProperty('--secondOffset', -new Date().getSeconds() + 's');
     const dust = document.querySelector('.starlight');
     for (let i = 1; i <= 38; i++) {
@@ -214,12 +213,9 @@ const life = (() => {
   }
   function homeHabits() {
     if (supplements.visible()) return supplements.home();
-    const n = water.days[today()] || 0;
-    const completed = data.habits.filter((h) => h.days.includes(today())).length + Number(n >= water.goal);
-    return `${supplements.header(`${completed}/${data.habits.length + 1}`)}
+    const completed = data.habits.filter((h) => h.days.includes(today())).length;
+    return `${supplements.header(data.habits.length ? `${completed}/${data.habits.length}` : '')}
  <div class="habitList">
- <button class="habitLine" data-life="water" aria-label="Hydratation ${gymNumber(n * 0.25)} L · ${n} verres sur ${water.goal}"><span class="sigil" data-mark="droplets">${icon('droplets')}</span><span>Hydratation</span>
- <span class="waterMeter">${gymNumber(n * 0.25)} L</span><span class="seal ${n >= water.goal ? 'full' : ''}">${icon(n >= water.goal ? 'check' : 'plus', 16)}</span></button>
  ${data.habits
    .slice(0, 3)
    .map(
@@ -227,15 +223,16 @@ const life = (() => {
        `<button class="habitLine" data-life="habit" data-id="${h.id}" aria-pressed="${h.days.includes(today())}"><span class="sigil" data-mark="${h.icon}">${icon(h.icon, 19)}</span><span>${esc(h.title)}</span><span class="seal">${icon('check', 16)}</span></button>`,
    )
    .join('')}
- ${data.habits.length !== 3 ? `<button class="textAction" data-life="${data.habits.length > 3 ? 'week' : 'new-habit'}">${data.habits.length > 3 ? 'Toutes les habitudes' : '+ Nouvelle habitude'}</button>` : ''}</div>`;
+ <button class="textAction" data-life="${data.habits.length > 3 ? 'week' : 'new-habit'}">${data.habits.length > 3 ? 'Toutes les habitudes ' + icon('arrow-right', 16) : icon('plus', 16) + ' Nouvelle habitude'}</button></div>`;
   }
   function home() {
-    return `<section class="tile today" id="daily">${overviewAgenda()}</section><section class="tile habits" id="habits">${homeHabits()}</section><section class="tile timerTile">${tileHeader('timer', 'Focus', action('timer-open', 'arrow-up-right', 'Ouvrir Focus'))}${timerFace()}</section>`;
+    return `<section class="tile today" id="daily">${overviewAgenda()}</section><section class="tile habits" id="habits">${homeHabits()}</section>${dailyProgress.tile()}`;
   }
   function refreshLocal() {
     if (state.tab === 'Accueil') {
       replaceContents('daily', overviewAgenda());
       replaceContents('habits', homeHabits());
+      dailyProgress.refresh();
     } else if (['Carnet', 'Agenda', 'Multimédia'].includes(state.tab)) render();
   }
   function taskEditor(task, quick = false) {
@@ -317,7 +314,6 @@ const life = (() => {
         refreshLocal();
         toast('Tâche enregistrée · ' + when(date));
       }
-      if (quick) $('quickTitle').value = '';
     };
   }
   function taskPage() {
@@ -582,7 +578,7 @@ const life = (() => {
   function drawTimer() {
     const ms = remaining(),
       clock = faceTime(ms);
-    $('running').hidden = !elapsed() || !!$('remaining');
+    $('running').hidden = state.tab === 'Accueil' || !elapsed() || !!$('remaining');
     if (!$('running').hidden)
       $('running').innerHTML = icon(timer.until ? 'timer' : 'pause', 16) + ' ' + clock;
     if (!$('remaining')) return;
@@ -625,6 +621,7 @@ const life = (() => {
     const date = today();
     if (lastDay !== date) {
       lastDay = date;
+      if ($('modal').open && $('modal').querySelector('#waterTracker')) $('waterTracker').innerHTML = waterContent();
       if (state.tab === 'Accueil' || (state.tab === 'Carnet' && view !== 'journal')) refreshLocal();
     }
     if (now.getHours() !== lastHour) {
@@ -766,6 +763,14 @@ const life = (() => {
     const { life: key, id, day } = btn.dataset;
     const task = data.tasks.find((t) => t.id === id);
     switch (key) {
+      case 'quick-entry':
+        modal(
+          'Ajout rapide',
+          `<form id="quick" class="stack" autocomplete="off">
+          <label>Tâche, rendez-vous ou séance<input required maxlength="100" id="quickTitle" autofocus placeholder="Conseil demain à 16h30"></label>
+          <button class="btn primary">Continuer ${icon('arrow-right', 17)}</button></form>`,
+        );
+        break;
       case 'theme':
         if (save({ theme: id })) {
           document.body.dataset.theme = id;

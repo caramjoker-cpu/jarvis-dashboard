@@ -140,7 +140,6 @@ html {
 .card,
 .tile,
 #nav,
-#quick,
 .notebookNav {
   background: var(--glass);
   -webkit-backdrop-filter: blur(16px);
@@ -442,47 +441,6 @@ main {
 #hello span {
   color: var(--accent-color);
 }
-#quick {
-  margin-top: clamp(17px, 2.4vh, 30px);
-  display: flex;
-  align-items: center;
-  width: min(36vw, 540px);
-  padding: 4px;
-  border-radius: 14px;
-  background: #141c23a6;
-  border-color: #e5ffff38;
-}
-#quick:focus-within {
-  border-color: var(--accent-color);
-  box-shadow: 0 0 0 4px var(--softGlow);
-}
-#quick button {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  color: var(--muted);
-}
-#quick #quickTitle {
-  background: none;
-  outline: none;
-  border: none;
-  padding: 6px 9px;
-  min-height: 40px;
-  font-size: 16px;
-}
-#quick input::placeholder {
-  color: #d7e3ed;
-}
-#quick button:last-child {
-  background: var(--softGlow);
-  color: var(--accent-color);
-}
-#quick button:hover {
-  background: rgba(var(--accent-rgb),.2);
-}
 /* Cadran avec les voiles de l’orbe */
 .timedate {
   position: relative;
@@ -671,7 +629,6 @@ body:not(.focusMode) #weather {
 .focusMode #nav,
 .focusMode #cards,
 .focusMode #weekWeather,
-.focusMode #quick,
 .focusMode #hello {
   display: none;
 }
@@ -731,14 +688,6 @@ body:not(.focusMode) #weather {
 #overview .welcome {
   max-width: 65%;
 }
-#cards .timerTile .dial.longTimer b {
-  font-size: 23px;
-}
-@media (min-width: 700px) and (max-width: 960px) {
-  .timerTile .dial.longTimer b {
-    font-size: 22px;
-  }
-}
 #running:not([hidden]) {
   flex: none;
 }
@@ -766,13 +715,20 @@ body:not(.focusMode) #weather {
   grid-template-rows: minmax(clamp(250px, 29vh, 315px), auto) minmax(clamp(181px, 21vh, 228px), auto);
 }
 .today {
-  grid-column: span 14;
+  grid-column: span 13;
+  container-type: inline-size;
+}
+@container (max-width: 307px) {
+  #daily .tileHead h2 svg {display: none}
+  #daily .tileHead button {white-space: nowrap; gap: 5px}
+  #daily .altTab {font-size: 13px; padding-left: 9px}
+  #daily .altTab b {padding: 2px 6px}
 }
 .habits {
   grid-column: span 12;
 }
-.timerTile {
-  grid-column: span 10;
+.dayTile {
+  grid-column: span 11;
 }
 .connections {
   grid-column: span 12;
@@ -952,10 +908,6 @@ body:not(.focusMode) #weather {
   color: var(--muted);
   width: 23px;
 }
-.waterMeter {
-  font-size: 13px;
-  color: var(--muted);
-}
 .seal {
   display: grid;
   place-items: center;
@@ -968,10 +920,6 @@ body:not(.focusMode) #weather {
   transition:
     background 0.28s,
     color 0.3s;
-}
-[data-life='water'] .seal {
-  border-color: #84d4ff77;
-  color: #84d4ff;
 }
 button[aria-pressed='true'] .seal,
 button .seal.full {
@@ -1486,12 +1434,6 @@ button .seal.full {
 [data-theme='alpes'] #orb {
   background: radial-gradient(closest-side, #221926ac 69%, #47162488 94%, #fdfde424);
 }
-[data-theme='alpes'] #quick {
-  background: #27162194;
-}
-[data-theme='crepuscule'] #quick {
-  background: #1d193994;
-}
 #trainHome .row {
   margin-top: 0;
 }
@@ -1658,9 +1600,6 @@ button .seal.full {
     height: 16px;
     font-size: 11px;
   }
-  #quick {
-    width: 39vw;
-  }
   .counter {
     padding: 3px 6px;
   }
@@ -1794,10 +1733,6 @@ button .seal.full {
   .route {
     margin-block: 2px;
   }
-  #quick {
-    margin-top: 14px;
-    padding-block: 4px;
-  }
   #hello {
     font-size: clamp(55px, 8.2dvh, 68px);
   }
@@ -1806,6 +1741,10 @@ button .seal.full {
   }
 }
 @media (min-width: 961px) and (max-height: 650px) {
+  #overview {
+    min-height: 175px;
+    padding-block: 4px;
+  }
   #nav {
     padding-block: 5px;
     gap: 0;
@@ -1858,14 +1797,14 @@ button .seal.full {
   }
   .today,
   .habits,
-  .timerTile,
+  .dayTile,
   .connections {
     grid-column: span 3;
   }
   .small {
     grid-column: span 2;
   }
-  .timerTile {
+  .dayTile {
     grid-row: 2;
     grid-column: 4/-1;
   }
@@ -1886,33 +1825,8 @@ button .seal.full {
   #hello {
     font-size: clamp(48px, 7vw, 66px);
   }
-  #quick {
-    width: 48vw;
-    margin-top: 16px;
-  }
   #trainHome .btn {
     min-height: 38px;
-  }
-  .timerTile .countdown {
-    flex-direction: row;
-    align-items: center;
-  }
-  .timerTile .timerControls {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .timerTile .startFocus {
-    grid-row: 1;
-    grid-column: 1/-1;
-  }
-  .timerTile .dial {
-    width: clamp(118px, 16vw, 145px);
-  }
-  .timerTile .dial b {
-    font-size: 27px;
-  }
-  .timerTile .dial span {
-    font-size: 10px;
   }
   .slotTime {
     font-size: 15px;
@@ -1994,14 +1908,8 @@ button .seal.full {
   .habitLine {
     min-height: 42px;
   }
-  .timerTile .dial {
-    width: 117px;
-  }
   #date {
     margin: 0 0 6px 3px;
-  }
-  #quick {
-    padding-block: 4px;
   }
   #nav {
     bottom: max(5px, env(safe-area-inset-bottom));
@@ -2124,10 +2032,10 @@ button .seal.full {
   #overview {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    gap: 24px 6px;
-    padding: 16px 3px 24px;
-    min-height: 236px;
+    grid-template-rows: auto;
+    gap: 6px;
+    padding: 16px 3px 20px;
+    min-height: 154px;
   }
   .welcome {
     display: contents;
@@ -2158,16 +2066,6 @@ button .seal.full {
     align-self: start;
     max-width: 100%;
   }
-  #quick {
-    grid-area: 2/1/3/3;
-    width: 100%;
-    margin: 0;
-    padding: 4px;
-  }
-  #quick #quickTitle {
-    font-size: 16px;
-    padding-inline: 5px;
-  }
   #weather {
     font-size: 11px;
     gap: 5px;
@@ -2183,15 +2081,6 @@ button .seal.full {
   }
   #orb:before {
     inset: 5%;
-  }
-  .timerTile .dial {
-    width: 132px;
-  }
-  .timerTile .countdown {
-    gap: 15px;
-  }
-  .timerTile .dial b {
-    font-size: 29px;
   }
   .tileHead {
     margin-bottom: 6px;
@@ -2352,27 +2241,8 @@ button .seal.full {
   #date {
     font-size: 11px;
   }
-  #quick input::placeholder {
-    font-size: 14px;
-  }
   .tileHead h2 {
     font-size: 16px;
-  }
-  #daily .tileHead h2 svg {display: none}
-  #daily .tileHead button {white-space: nowrap; gap: 5px}
-  #daily .altTab {font-size: 13px; padding-left: 9px}
-  #daily .altTab b {padding: 2px 6px}
-  .timerTile .dial {
-    width: 116px;
-  }
-  .timerTile .dial b {
-    font-size: 25px;
-  }
-  .timerTile .countdown {
-    gap: 4px;
-  }
-  .timerTile .startFocus {
-    font-size: 13px;
   }
   .notebookNav button {
     font-size: 11px;

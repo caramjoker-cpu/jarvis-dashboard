@@ -141,7 +141,7 @@ function initLayout() {
   $('nav').innerHTML =
     buttons.join('') +
     `<button class="overflowBtn" data-action="more">${icon('ellipsis', 22)}<span>Plus</span></button>`;
-  for (const [key, name] of Object.entries({ commands: 'search', sync: 'refresh-cw', focus: 'maximize' })) {
+  for (const [key, name] of Object.entries({ sync: 'refresh-cw', focus: 'maximize' })) {
     document.querySelector(`#top [data-action="${key}"]`).innerHTML = icon(name);
   }
   showNetwork();

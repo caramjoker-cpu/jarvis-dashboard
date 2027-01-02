@@ -78,6 +78,7 @@ function newAppointment() {
 }
 const commands = [
   ...life.commands,
+  ['Noter un repas', 'utensils', () => dailyProgress.meals()],
   ['Mes compléments alimentaires', 'pill', () => supplements.open()],
   ['Ajouter un rendez-vous', 'calendar-plus', newAppointment],
   ['Ajouter un proche', 'user-round-plus', () => people.add()],

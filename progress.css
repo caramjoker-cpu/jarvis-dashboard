@@ -1,0 +1,257 @@
+/* Le cadran et ses trois légendes partagent les mêmes couleurs. */
+.day-drink {
+  --marker: #8bcff0;
+}
+.day-meal {
+  --marker: #efbd93;
+}
+.day-social {
+  --marker: #bfb0ec;
+}
+.dayTile {
+  container-type: inline-size;
+}
+.dayBody {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  align-items: center;
+  gap: 6%;
+  flex: 1;
+}
+.dayRings {
+  display: grid;
+  width: 100%;
+  max-width: 175px;
+  justify-self: center;
+  font-variant-numeric: tabular-nums;
+}
+.dayRings svg,
+#dayScore {
+  grid-area: 1/1;
+}
+.dayRings svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  transform: rotate(-90deg);
+}
+.dayRings circle {
+  stroke: var(--marker);
+  stroke-width: 7.5;
+}
+.ringTrack {
+  opacity: 0.16;
+}
+.ringValue {
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition:
+    stroke-dashoffset 0.6s cubic-bezier(0.18, 0.65, 0.25, 1),
+    opacity 0.3s;
+}
+#dayScore {
+  place-self: center;
+  font-weight: 630;
+  font-size: clamp(16px, 7cqi, 28px);
+  letter-spacing: -0.05em;
+}
+.dayItems {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  align-self: stretch;
+}
+.dayItem {
+  width: 100%;
+  display: flex;
+  gap: clamp(6px, 2.4cqi, 12px);
+  align-items: center;
+  text-align: left;
+  min-height: 44px;
+  padding-block: 4px;
+  font-weight: 620;
+  font-size: clamp(13px, 4.7cqi, 17px);
+}
+.dayItem span {
+  min-width: 0;
+}
+.dayItem + .dayItem {
+  border-top: 1px solid var(--line);
+}
+.dayItem small {
+  display: block;
+  margin-top: 2px;
+  font-size: clamp(12px, 4cqi, 14px);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.dayItem svg:first-child,
+.goalName svg {
+  color: var(--marker);
+}
+.dayItem svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.24s;
+}
+.dayItem:hover,
+.dayItem:hover svg:last-child {
+  color: var(--marker);
+}
+.dayItem:hover svg:last-child {
+  transform: translateX(2px);
+}
+@container (max-width: 274px) {
+  .dayBody {
+    gap: 5%;
+    grid-template-columns: 41fr 59fr;
+  }
+  .dayItem svg:last-child {
+    display: none;
+  }
+  .dayItem svg:first-child {
+    width: 16px;
+  }
+}
+@container (min-width: 410px) {
+  .dayBody {
+    grid-template-columns: 39fr 61fr;
+  }
+  .dayItem span {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+}
+@media (min-width: 700px) and (max-width: 960px) {
+  .dayRings {
+    max-width: 127px;
+  }
+  .dayItem {
+    font-size: 14px;
+    padding-block: 2px;
+  }
+  .dayItem small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 699px) {
+  .homeView .tile.dayTile {
+    grid-row: 1;
+  }
+  .dayItem {
+    min-height: 53px;
+  }
+}
+
+.goalName,
+.mealTotals,
+.mealEntries button,
+.mealButtons,
+.mealDate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.goalName {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text);
+}
+#dayLitres {
+  margin-left: auto;
+  color: var(--marker);
+}
+.goalInputs,
+.mealAmounts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.mealAmounts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#dayGoals > .stack {
+  gap: 7px;
+}
+#dayGoals > label,
+#dayGoals > .stack {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.mealDate {
+  justify-content: center;
+}
+.mealDate #mealDate {
+  max-width: 190px;
+}
+.mealTotals {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 15px;
+  background: var(--softGlow);
+  border-radius: 12px;
+  color: var(--accent-color);
+}
+.mealTotals span {
+  font-size: 14px;
+}
+.mealEntries button {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 0;
+  text-align: left;
+  color: var(--muted);
+}
+.mealEntries button:hover strong,
+.mealEntries button:hover svg {
+  color: var(--accent-color);
+}
+.mealEntries button + button {
+  border-top: 1px solid var(--line);
+}
+.mealEntries button > span {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.mealEntries strong {
+  color: var(--text);
+  font-size: 16px;
+}
+.mealButtons .primary {
+  flex: 1;
+}
+@media (max-width: 480px) {
+  #dayGoals {
+    gap: 10px;
+  }
+  #dayGoals > label,
+  #dayGoals > .stack {
+    padding-bottom: 10px;
+  }
+  .goalInputs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .mealButtons {
+    gap: 6px;
+  }
+  .mealAmounts {
+    gap: 8px;
+    align-items: end;
+  }
+  #modal:has(#dayGoals) {
+    max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+  }
+  #modal:has(#dayGoals) .modalHead {
+    padding-block: 6px;
+  }
+  #modal:has(#dayGoals) .modalBody {
+    padding-block: 12px;
+  }
+}
