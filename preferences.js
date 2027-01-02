@@ -123,14 +123,14 @@ function settingsPage() {
     ) +
     card(
       'Sauvegarde locale',
-      `<p class="soft">Enregistre dans Fichiers tes rendez-vous, fiches EPS, séances, suivi d’hydratation, favoris, le profil et le journal de Kishta, ta ville, ton carnet et tes lectures.</p>
+      `<p class="soft">Enregistre dans Fichiers tes rendez-vous, fiches EPS, séances, suivi d’hydratation, favoris, le profil et le journal de Kishta, ta ville, ton carnet, tes lectures, tes proches et tes compléments alimentaires.</p>
     <div class="row"><button class="btn primary" data-action="backup">${icon('download', 17)} Exporter</button>
     <button class="btn" data-action="restore">${icon('upload', 17)} Restaurer</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
-    <p class="sub">Le fichier JSON contient tes données personnelles en clair, y compris la photo. Garde-le en lieu sûr. Les données importées de Santé, l’adresse du service de trains et les brouillons sont exclus.</p>`,
+    <p class="sub">Le fichier JSON contient tes données personnelles en clair, y compris les notes sur tes proches et la photo. Garde-le en lieu sûr. Les données importées de Santé, l’adresse du service de trains et les brouillons sont exclus.</p>`,
       true,
     ) +
     card(
-      'JARVIS · 0.17.0',
+      'JARVIS · 0.18.0',
       `<p class="soft">Dans Safari, touche Partager puis Sur l’écran d’accueil. Ouvre JARVIS une première fois avec Internet pour préparer le mode hors ligne.</p>
     <p id="cacheStatus" class="sub" role="status">${cacheStatus}</p>
     <div class="row"><a class="btn" href="./actualiser.html">Vérifier les mises à jour en ligne</a></div>
@@ -159,6 +159,8 @@ function makeBackup() {
     links: deezerLinks,
     kishta,
     life: life.exportData(),
+    people: people.exportData(),
+    supplements: supplements.exportData(),
   };
 }
 function exportBackup() {
@@ -198,6 +200,7 @@ function checkBackup(b) {
         typeof e.date === 'string' &&
         typeof e.start === 'string' &&
         typeof e.end === 'string' &&
+        (e.personId === undefined || people.validId(e.personId)) &&
         validEventTime(e),
     ) ||
     !uniqueIds(b.events)
@@ -223,6 +226,8 @@ function checkBackup(b) {
   if (b.water !== undefined && !validWater(b.water)) return false;
   if (b.routines !== undefined && !validRoutines(b.routines)) return false;
   if (b.life !== undefined && !life.valid(b.life)) return false;
+  if (b.people !== undefined && !people.valid(b.people)) return false;
+  if (b.supplements !== undefined && !supplements.valid(b.supplements)) return false;
   const k = b.kishta;
   if (!record(k) || !Array.isArray(k.history) || !Array.isArray(k.anecdotes)) return false;
   const normalized = normalizeKishta(k);
@@ -246,6 +251,8 @@ function restoreBackup(b) {
     [kishtaKey, normalizeKishta(b.kishta)],
   ].map(([key, v]) => [key, JSON.stringify(v)]);
   if (b.life !== undefined) data.push([life.storageKey, JSON.stringify(b.life)]);
+  if (b.people !== undefined) data.push([people.storageKey, JSON.stringify(b.people)]);
+  if (b.supplements !== undefined) data.push([supplements.storageKey, JSON.stringify(b.supplements)]);
   data.push(['jarvisCity', b.city]);
   const applied = [];
   try {
@@ -292,7 +299,7 @@ document.addEventListener('change', async (e) => {
   if (!e.target.isConnected) return;
   modal(
     'Restaurer la sauvegarde',
-    `<p>${b.events.length} rendez-vous · ${Object.keys(b.lessons).length} fiches EPS · ${b.gym.length} exercices · ${b.routines?.length ?? 0} séances · ${b.water ? Object.keys(b.water.days).length + ' jours d’hydratation · ' : ''}${b.links.length} favoris · profil de Kishta${b.life ? ' · carnet et lectures' : ''}</p>
+    `<p>${b.events.length} rendez-vous · ${Object.keys(b.lessons).length} fiches EPS · ${b.gym.length} exercices · ${b.routines?.length ?? 0} séances · ${b.water ? Object.keys(b.water.days).length + ' jours d’hydratation · ' : ''}${b.links.length} favoris · profil de Kishta${b.life ? ' · carnet et lectures' : ''}${b.people ? ' · ' + b.people.length + ' proche(s)' : ' · proches actuels conservés'}${b.supplements ? ' · ' + b.supplements.length + ' complément(s)' : ' · compléments actuels conservés'}</p>
   <p class="soft">Cette opération remplace tes données locales et ferme les brouillons. Exporte d’abord une copie si tu souhaites les conserver.</p>
   <div class="row"><button class="btn" data-action="close">Annuler</button><button class="btn danger" id="confirmRestore">Remplacer mes données</button></div>`,
   );

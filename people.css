@@ -1,0 +1,302 @@
+/* Proches */
+.peopleIntro,
+.peopleLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr);
+  align-items: start;
+  gap: var(--gap);
+}
+.peopleIntro {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: clamp(24px, 5vw, 82px);
+  gap: clamp(26px, 7vw, 130px);
+  align-items: center;
+}
+.introMark {
+  color: var(--accent-color);
+  margin-bottom: 25px;
+}
+.peopleIntro > div:first-child h2 {
+  max-width: 16ch;
+  font-size: clamp(28px, 3.2vw, 54px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.peopleIntro .soft {
+  max-width: 43ch;
+  line-height: 1.65;
+  font-size: clamp(14px, 1.1vw, 18px);
+}
+.peopleIntro .sub {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.peopleHeading,
+.peopleTools,
+.peopleTools > div,
+.personRow,
+.personView,
+.personDate,
+.personReminder,
+#peopleToday {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.peopleHeading,
+.peopleTools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.peopleHeading h2 {
+  margin: 0;
+}
+.peopleTools {
+  margin: 0 0 8px;
+}
+.peopleTools > div {
+  gap: 16px;
+}
+.peopleTools button {
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.peopleTools [aria-pressed='true'] {
+  border-color: var(--accent-color);
+  color: var(--text);
+}
+#peopleSearch {
+  width: min(100%, 190px);
+  min-height: 38px;
+  padding-block: 6px;
+}
+.personView,
+.personDate,
+.personReminder {
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+  padding-block: 16px;
+}
+.personView:hover strong,
+.personDate:hover strong,
+.personReminder:hover,
+#peopleToday:hover {
+  color: var(--accent-color);
+}
+.personRow,
+.personDate {
+  border-top: 1px solid var(--line);
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  background: var(--softGlow);
+  color: var(--accent-color);
+}
+.personRow:nth-child(3n + 2) .monogram {
+  color: #ebcbb4;
+  background: #e6b69418;
+}
+.personRow:nth-child(3n) .monogram {
+  color: #ccc8ed;
+  background: #aba4dd1c;
+}
+.personName,
+.personDate span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.personDate,
+.personReminder {
+  width: 100%;
+  font-size: 14px;
+}
+.personDate span small,
+.contactNote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.personReminder {
+  padding-block: 10px;
+  min-height: 44px;
+  color: var(--accent-color);
+}
+.eventPerson {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-color);
+  font-size: 13px;
+  min-height: 32px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.eventPerson:hover {
+  text-decoration: underline;
+}
+.personReminder span {
+  flex: 1;
+}
+.personDate > svg,
+.personDue,
+.personReminder svg,
+#peopleToday svg {
+  color: var(--accent-color);
+}
+.personDate > svg:last-child,
+.personReminder > svg:last-child {
+  color: var(--muted);
+}
+.personDue {
+  font-size: 13px;
+  font-weight: 650;
+}
+.personDetail h3 {
+  margin: 22px 0 12px;
+  font-size: 16px;
+}
+.personDetail .row {
+  margin: 16px 0 22px;
+}
+.personDetail .contactNote {
+  color: var(--muted);
+}
+.talkKinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.talkKinds label {
+  position: relative;
+  cursor: pointer;
+}
+.talkKinds input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.talkKinds span {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.talkKinds :checked + span {
+  background: var(--softGlow);
+  color: var(--accent-color);
+  border-color: currentColor;
+}
+.talkKinds :focus-visible + span {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+#peopleToday {
+  gap: 8px;
+  min-height: 36px;
+  max-width: min(48vw, 560px);
+  margin: 8px 0 0 4px;
+  font-size: 14px;
+  text-align: left;
+}
+#peopleToday span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.focusMode #peopleToday {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .personName {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .personName small {
+    grid-row: 2;
+  }
+  .personDue {
+    grid-area: 1/2/3/3;
+  }
+}
+@media (max-width: 820px) {
+  .peopleLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 699px) {
+  .peopleIntro {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 21px;
+  }
+  .introMark,
+  .peopleIntro > div:first-child .sub {
+    display: none;
+  }
+  .peopleIntro > div:first-child h2 {
+    max-width: 22ch;
+    margin-bottom: 12px;
+  }
+  #peopleToday {
+    grid-area: 3/1/4/-1;
+    margin: -16px 0 -12px;
+    max-width: 100%;
+    font-size: 13px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 500px) {
+  #peopleSearch {
+    width: 100%;
+  }
+  .peopleHeading {
+    gap: 8px;
+  }
+  .peopleHeading .btn {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  #peopleToday span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .personRow .btn {
+    padding: 10px;
+    width: 44px;
+    flex: none;
+  }
+  .personRow .btn span {
+    display: none;
+  }
+  .personRow,
+  .personView {
+    gap: 9px;
+  }
+  .personName small,
+  .talkKinds span {
+    font-size: 12px;
+  }
+}

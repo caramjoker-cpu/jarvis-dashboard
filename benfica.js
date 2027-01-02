@@ -255,6 +255,34 @@ function matchRows(past) {
     `<p class="soft">${football.loading ? 'Chargement…' : past ? 'Aucun résultat disponible.' : 'Aucune rencontre annoncée pour le moment.'}</p>`
   );
 }
+function stadium() {
+  const lamps = Array.from(
+    { length: 31 },
+    (_, i) => `<circle cx="${5 * i + 6}" cy="${71 - 18 * Math.sin((i * Math.PI) / 26)}" r=".9"/>`,
+  ).join('');
+  return `<svg viewBox="0 0 160 110" aria-hidden="true">
+    <defs>
+      <linearGradient id="stands" x2="0" y2="1">
+        <stop stop-color="#f77589" stop-opacity=".85"/><stop offset="1" stop-color="#8d294e" stop-opacity="0"/>
+      </linearGradient>
+      <pattern id="seats" width="6" height="4" patternUnits="userSpaceOnUse" patternTransform="skewY(-7)">
+        <path stroke="#ffaebe" stroke-width="1" opacity=".6" d="M1 0h3"/>
+      </pattern>
+      <radialGradient id="lights"><stop stop-color="#ff93ac" stop-opacity=".55"/><stop offset="1" stop-color="#ff93ac" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="93" cy="50" rx="70" ry="50" fill="url(#lights)"/>
+    <path d="M0 72 Q75 19 168 73 L170 90 Q68 72 0 88Z" fill="url(#stands)" opacity=".8"/>
+    <path d="M12 69 Q70 31 171 72 L160 81 Q67 53 12 82Z" fill="#341f39"/>
+    <path d="M0 76 Q64 43 165 73 V110 H0Z" fill="url(#seats)"/>
+    <g fill="none" stroke="#ff8fa9">
+      <path d="M0 72 Q75 18 174 76 M6 75 Q78 41 164 72 M3 89 Q78 55 168 81 M0 103 Q78 63 167 91" opacity=".67"/>
+      <path d="M27 58 Q56 -15 116 49 M28 59 Q58 -9 114 49 M125 56 Q141 18 180 24" stroke-width="1.5"/>
+      <path d="M35 42 V58 M43 32 V54 M51 25 V51 M60 20 V49 M70 18 V47 M80 20 V47 M90 26 V48 M100 33 V48 M110 43 V50" opacity=".65" stroke-width=".65"/>
+    </g>
+    <g fill="#ffcbd0">${lamps}</g>
+    <path d="M0 104 Q99 73 160 94 V110 H0Z" fill="#1e1a2a"/>
+  </svg>`;
+}
 function benficaPage() {
   const standings = football.data?.standings || [];
   const missing = football.data?.missing || [];

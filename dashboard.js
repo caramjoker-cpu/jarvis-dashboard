@@ -50,70 +50,6 @@ function mediaPreview() {
     <span class="soft">${first ? 'Favori · Deezer' : 'Playlists et favoris'}</span>
     <a class="textAction" target="_blank" rel="noopener noreferrer" href="${esc(first?.url || 'https://www.deezer.com/')}">${icon('play', 16)} ${first ? 'Écouter' : 'Ouvrir Deezer'}</a>`;
 }
-// Vignettes décoratives de l’accueil.
-function stadium() {
-  const lamps = Array.from(
-    { length: 31 },
-    (_, i) => `<circle cx="${5 * i + 6}" cy="${71 - 18 * Math.sin((i * Math.PI) / 26)}" r=".9"/>`,
-  ).join('');
-  return `<svg viewBox="0 0 160 110" aria-hidden="true">
-    <defs>
-      <linearGradient id="stands" x2="0" y2="1">
-        <stop stop-color="#f77589" stop-opacity=".85"/><stop offset="1" stop-color="#8d294e" stop-opacity="0"/>
-      </linearGradient>
-      <pattern id="seats" width="6" height="4" patternUnits="userSpaceOnUse" patternTransform="skewY(-7)">
-        <path stroke="#ffaebe" stroke-width="1" opacity=".6" d="M1 0h3"/>
-      </pattern>
-      <radialGradient id="lights"><stop stop-color="#ff93ac" stop-opacity=".55"/><stop offset="1" stop-color="#ff93ac" stop-opacity="0"/></radialGradient>
-    </defs>
-    <ellipse cx="93" cy="50" rx="70" ry="50" fill="url(#lights)"/>
-    <path d="M0 72 Q75 19 168 73 L170 90 Q68 72 0 88Z" fill="url(#stands)" opacity=".8"/>
-    <path d="M12 69 Q70 31 171 72 L160 81 Q67 53 12 82Z" fill="#341f39"/>
-    <path d="M0 76 Q64 43 165 73 V110 H0Z" fill="url(#seats)"/>
-    <g fill="none" stroke="#ff8fa9">
-      <path d="M0 72 Q75 18 174 76 M6 75 Q78 41 164 72 M3 89 Q78 55 168 81 M0 103 Q78 63 167 91" opacity=".67"/>
-      <path d="M27 58 Q56 -15 116 49 M28 59 Q58 -9 114 49 M125 56 Q141 18 180 24" stroke-width="1.5"/>
-      <path d="M35 42 V58 M43 32 V54 M51 25 V51 M60 20 V49 M70 18 V47 M80 20 V47 M90 26 V48 M100 33 V48 M110 43 V50" opacity=".65" stroke-width=".65"/>
-    </g>
-    <g fill="#ffcbd0">${lamps}</g>
-    <path d="M0 104 Q99 73 160 94 V110 H0Z" fill="#1e1a2a"/>
-  </svg>`;
-}
-function nightCat() {
-  return `<svg viewBox="0 0 160 125" aria-hidden="true">
-    <defs>
-      <radialGradient id="sunset"><stop stop-color="#f5ac69" stop-opacity=".78"/><stop offset="1" stop-color="#f5ac69" stop-opacity="0"/></radialGradient>
-    </defs>
-    <circle cx="92" cy="76" r="72" fill="url(#sunset)"/>
-    <g fill="#ffdb9a">
-      <path d="M76 17a13 13 0 1 0 14 19 15 15 0 1 1-14-19"/>
-      <path d="M119 14l1.2 4.7L125 20l-4.8 1.3L119 26l-1.2-4.7L113 20l4.8-1.3ZM37 49l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
-      <circle cx="135" cy="50" r="1.3"/><circle cx="55" cy="24" r="1.2"/><circle cx="94" cy="39" r="1.3"/>
-    </g>
-    <path fill="#c98565" opacity=".5" d="M0 69q44-19 77 3t93-16v80H0"/>
-    <path fill="#734956" d="M0 80q44-19 77 3t93-16v80H0"/>
-    <path fill="#473243" d="M0 84q31-13 70 7t96-9v52H0"/>
-    <g fill="#171724">
-      <path d="M0 117Q40 93 86 99T160 88V125H0"/>
-      <path d="M83 101Q74 91 86 75L92 67Q82 62 87 53L85 42Q85 40 95 48L103 47L111 39Q113 38 111 53Q115 61 107 67C104 78 124 90 112 102Z" stroke="#eab477" stroke-width=".9"/>
-      <path d="M104 95C139 114 140 74 149 81" fill="none" stroke="#171724" stroke-linecap="round" stroke-width="6"/>
-    </g>
-  </svg>`;
-}
-function soundBars() {
-  const waves = Array.from(
-    { length: 38 },
-    (_, i) =>
-      `<path d="M0 ${66 + i * 0.8} C57 ${86 - i * 2.7} 76 ${-44 + i * 4.4} 114 ${38 + i * 1.3} S163 ${93 - i * 3} 210 ${28 + i * 0.5}"/>`,
-  ).join('');
-  return `<svg aria-hidden="true" viewBox="0 0 192 118" fill="none">
-    <defs><linearGradient id="musicWave">
-      <stop stop-color="#7273ff"/><stop offset=".44" stop-color="#a48aff"/>
-      <stop offset=".75" stop-color="#e699fe"/><stop offset="1" stop-color="#9984ff"/>
-    </linearGradient></defs>
-    <g stroke="url(#musicWave)" stroke-width=".75" opacity=".78">${waves}</g>
-  </svg>`;
-}
 function homePage() {
   return `${life.home()}
     <section class="tile connections">
@@ -122,15 +58,13 @@ function homePage() {
     </section>
     <section class="tile small benfica">
     ${tileHeader('football', 'SL Benfica', jump('Benfica'))}
-    <div class="watermark">${stadium()}</div>
     <div class="preview" id="matchHome">${matchPreview()}</div></section>
     <section class="tile small cat">
     ${tileHeader('cat', 'Kishta', jump('Kishta'))}
-    <div class="watermark">${kishta.photo ? `<img src="${esc(kishta.photo)}" alt="">` : nightCat()}</div>
+    ${kishta.photo ? `<div class="watermark"><img src="${esc(kishta.photo)}" alt=""></div>` : ''}
     <div class="preview" id="mealHome">${mealPreview()}</div></section>
     <section class="tile small music">
     ${tileHeader('audio-lines', 'Multimédia', jump('Multimédia'))}
-    <div class="watermark">${soundBars()}</div>
     <div class="preview">${mediaPreview()}</div></section>`;
 }
 function newAppointment() {
@@ -144,8 +78,9 @@ function newAppointment() {
 }
 const commands = [
   ...life.commands,
+  ['Mes compléments alimentaires', 'pill', () => supplements.open()],
   ['Ajouter un rendez-vous', 'calendar-plus', newAppointment],
-  ['Préparer le prochain cours EPS', 'graduation-cap', () => openEPS()],
+  ['Ajouter un proche', 'user-round-plus', () => people.add()],
   [
     'Enregistrer un exercice',
     'dumbbell',
@@ -248,6 +183,8 @@ function tick() {
   const minute = Math.floor(now.getTime() / MINUTE);
   if (minute === lastMinute) return;
   lastMinute = minute;
+  people.rollover(now);
+  supplements.rollover(now);
   $('hm').textContent = hours + ':' + minutes;
   $('date').textContent = cap(
     now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),

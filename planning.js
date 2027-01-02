@@ -155,13 +155,14 @@ function nextEPSCourse() {
   return event && { ...epsCourses.find((c) => c.id === event.courseId), date: event.date };
 }
 
+let courseOpen = false;
 let agendaDay = null;
 let agendaWholeWeek = false;
 let appointmentDraft = null;
 function openAgenda(date = localDayKey(new Date())) {
   agendaDay = Number.isFinite(dayFromKey(date).getTime()) ? date : null;
   agendaWholeWeek = false;
-  if (state.tab === 'Agenda') render();
+  if (state.tab === 'Agenda' && !courseOpen) render();
   navigate('Agenda');
 }
 function selectedDay() {
@@ -183,7 +184,7 @@ function eventMarkup(e) {
       : '';
   return `<div class="agendaEvent ${e.type}">
     <div class="agendaTime">${esc(e.start)}<span>${esc(e.end)}</span></div>
-    <div class="agendaDetails"><strong>${esc(e.title)}</strong><span>${esc(e.place)}</span></div>
+    <div class="agendaDetails"><strong>${esc(e.title)}</strong><span>${esc(e.place)}</span>${e.personId ? people.eventPerson(e.personId) : ''}</div>
     ${edit}
   </div>`;
 }
@@ -192,8 +193,9 @@ function dayPicker(week, today, selected) {
     .map(({ d, date, events }) => {
       const shortDay = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][(d.getDay() + 6) % 7];
       const pending = life.countTasks(date);
-      const label = `${shortDay} ${d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'long' })}, ${events.length} activité${events.length === 1 ? '' : 's'}${pending ? ', ' + pending + ' tâche' + (pending > 1 ? 's' : '') : ''}`;
-      const dots = [...new Set(events.map((e) => e.type).concat(pending ? ['todo'] : []))]
+      const reminders = people.countOn(date);
+      const label = `${shortDay} ${d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'long' })}, ${events.length} activité${events.length === 1 ? '' : 's'}${pending ? ', ' + pending + ' tâche' + (pending > 1 ? 's' : '') : ''}${reminders ? ', ' + reminders + ' rappel(s) de proches' : ''}`;
+      const dots = [...new Set(events.map((e) => e.type).concat(pending || reminders ? ['todo'] : []))]
         .map((type) => `<i class="${type}"></i>`)
         .join('');
       return `<button class="agendaDay" data-action="agenda-day" data-date="${date}"
@@ -222,6 +224,7 @@ function agendaForm(selected) {
     <label>Début<input required id="eventStart" type="time" value="${esc(e.start)}"></label>
     <label>Fin<input required id="eventEnd" type="time" value="${esc(e.end)}"></label>
     <label class="planFull">Lieu (facultatif)<input id="eventPlace" maxlength="100" placeholder="Adresse ou lieu" value="${esc(e.place || '')}"></label>
+    ${people.agendaField(e.personId)}
     <div class="planFull planActions">
       <button type="submit" class="btn primary" data-action="add-event">${icon(e.id ? 'check' : 'plus', 18)} ${e.id ? 'Enregistrer' : 'Ajouter'}</button>
       <button type="button" class="btn" data-action="cancel-event">Annuler</button>
@@ -254,6 +257,7 @@ function upcomingAppointments() {
   return `<div class="agendaUpcomingList"><h3>Rendez-vous à venir · ${items.length}</h3>${rows.slice(0, 5).join('')}${rest}</div>`;
 }
 function agendaPage() {
+  if (courseOpen) return epsPage();
   const today = localDayKey(new Date());
   const selected = agendaDay || today;
   const week = agendaWeek();
@@ -267,6 +271,7 @@ function agendaPage() {
       ({ d, date, events }) =>
         `<div class="agendaSection">
       <h3>${esc(formatDay(d))}${date === today ? '<span>Aujourd’hui</span>' : ''}</h3>
+      ${people.agendaItems(date)}
       ${life.agendaTasks(date)}
       ${events.map(eventMarkup).join('') || '<div class="sub">Aucun créneau prévu.</div>'}
     </div>`,
@@ -301,6 +306,7 @@ function readAppointment() {
     end: $('eventEnd').value,
     title: $('eventTitle').value,
     place: $('eventPlace').value,
+    ...($('eventPerson')?.value ? { personId: $('eventPerson').value } : {}),
   };
 }
 function editEvent(id) {
@@ -417,8 +423,10 @@ const epsDay = (c) => ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendr
 
 function openEPS(id = nextEPSCourse()?.id) {
   if (epsCourses.some((c) => c.id === id)) epsSelected = id;
-  if (state.tab === 'EPS') render();
-  navigate('EPS');
+  if (state.tab !== 'Agenda') navigate('Agenda');
+  courseOpen = true;
+  render();
+  window.scrollTo(0, 0);
 }
 function epsFeedback() {
   if (epsDrafts.has(epsSelected)) return 'Brouillon en mémoire. Enregistre la fiche avant de fermer JARVIS.';
@@ -444,7 +452,7 @@ function epsPage() {
       return `<label class="${id === 'bilan' ? 'planFull' : ''}">${label}${field}</label>`;
     })
     .join('');
-  return card(
+  return `<div class="fullPanel"><button class="btn" data-tab="Agenda">${icon('chevron-left', 18)} Retour à l’agenda</button></div>` + card(
     'Fiche de séance',
     `
     <div class="epsCourse">

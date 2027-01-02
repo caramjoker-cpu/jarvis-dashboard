@@ -230,7 +230,7 @@ function muscleContent() {
         : 'Une série compte pour chaque muscle ciblé. • Activité sans séries renseignées.';
   return `<canvas id="cityLights" width="1600" height="670" aria-hidden="true"></canvas>
  <div class="muscleHeader"><div><h2>Entraînement</h2><div class="sportStreak">${muscleSummary()}</div></div>
- <div class="sportLinks"><button data-jump=".gymPanel">Séance</button><button data-jump="#bodyPanel">Muscles</button><button data-jump=".gymPanel + .gymPanel">Progrès</button><button data-jump="#trainingPlan">Programme</button><button data-jump=".healthPanel">Santé</button></div>
+ <div class="sportLinks"><button data-jump=".gymPanel">Séance</button><button data-jump="#bodyPanel">Muscles</button><button data-jump=".gymPanel + .gymPanel">Progrès</button><button data-jump="#trainingPlan">Programme</button><button data-jump="#suppPanel">Compléments</button><button data-jump=".healthPanel">Santé</button></div>
  <button class="btn primary" data-action="log-session">${icon('plus', 17)} Séance effectuée</button></div>
  <div class="bodyLayout"><div class="anatomy">
  <div class="bodyDate"><div class="period" role="group" aria-label="Période affichée">${[1, 7, 30].map((n) => `<button aria-pressed="${muscleSpan === n}" data-period="${n}">${n === 1 ? 'Jour' : n + ' jours'}</button>`).join('')}</div>

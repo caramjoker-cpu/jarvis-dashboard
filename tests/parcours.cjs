@@ -199,7 +199,8 @@ async function parcours(page, url) {
   await check('eventTitle', 'Réunion, équipe');
   await remove('delete-event');
   assert.equal(await page.locator('.agendaUpcoming').count(), 0);
-  await tab('EPS');
+  assert.equal(await page.locator('[data-tab="EPS"]').count(), 0);
+  await page.locator('[data-action="course-eps"]').first().tap();
   await page.selectOption('#eps-course', 'eps-0');
   await check('eps-objectif', 'Respiration\nDéplacement');
   await tab('Sport');

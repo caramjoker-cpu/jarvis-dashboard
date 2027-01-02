@@ -16,7 +16,7 @@ const tabs = {
   Accueil: ['layout-dashboard', 'Centre de contrôle'],
   Agenda: ['calendar-days', 'Mon agenda'],
   Carnet: ['notebook-pen', 'Mon carnet'],
-  EPS: ['graduation-cap', 'Préparation EPS'],
+  Proches: ['users-round', 'Mes proches'],
   Sport: ['activity', 'Santé et entraînements'],
   Benfica: ['football', 'SL Benfica'],
   Multimédia: ['audio-lines', 'Multimédia'],
@@ -104,7 +104,7 @@ function render() {
     Accueil: homePage,
     Agenda: agendaPage,
     Carnet: life.page,
-    EPS: epsPage,
+    Proches: people.page,
     Sport: gymPage,
     Benfica: benficaPage,
     Multimédia: deezerPage,
@@ -113,6 +113,7 @@ function render() {
   };
   $('cards').innerHTML = pages[state.tab]();
   life.mount();
+  people.mount();
   if (home) paintWeather();
   mountKishtaProjection();
   if (state.tab === 'Sport') mountBody();
@@ -121,7 +122,8 @@ function navigate(tab) {
   if (!Object.hasOwn(tabs, tab)) return;
   closeModal();
   if (document.body.classList.contains('focusMode')) setFocusMode(false);
-  const changed = state.tab !== tab;
+  const changed = state.tab !== tab || courseOpen;
+  courseOpen = false;
   state.tab = tab;
   if (changed) render();
   window.scrollTo(0, 0);

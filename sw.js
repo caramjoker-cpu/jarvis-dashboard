@@ -1,6 +1,6 @@
 'use strict';
 // Incrémenter VERSION à chaque publication, même pour une modification de style.
-const VERSION = '0.17.0';
+const VERSION = '0.18.0';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'jarvis-static:' + encodeURIComponent(SCOPE.pathname) + ':';
 const CACHE = PREFIX + VERSION;
@@ -19,6 +19,10 @@ const ASSETS = new Set(
     'assets/alpes.webp',
     'horizon.css',
     'life.js',
+    'people.js',
+    'people.css',
+    'supplements.js',
+    'supplements.css',
     'assets/space.woff2',
     'style.css',
     'planning.css',

@@ -791,20 +791,9 @@ dialog::backdrop {
   grid-column: span 2;
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(ellipse at 100% 95%, var(--glow), transparent 66%), #181927;
 }
-.benfica {
-  --tint: #ffa2ad;
-  --glow: #c73a5424;
-}
-.cat {
-  --tint: #ffd197;
-  --glow: #e6994921;
-}
-.music,
 .mediaPanel {
   --tint: #c1a8ff;
-  --glow: #9c64ff29;
 }
 .preview strong {
   font-weight: 630;
@@ -822,11 +811,6 @@ dialog::backdrop {
   z-index: -1;
   color: var(--tint);
 }
-.watermark svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 .watermark img {
   display: block;
   border-radius: 50%;
@@ -841,16 +825,4 @@ dialog::backdrop {
 }
 .cat:has(img) .preview {
   width: 70%;
-}
-.watermark:not(:has(img)) {
-  mask-image: linear-gradient(90deg, transparent, black 44%);
-  -webkit-mask-image: linear-gradient(90deg, transparent, black 44%);
-  max-width: 220px;
-}
-.music .watermark {
-  width: 49%;
-  bottom: 3%;
-}
-.benfica .watermark {
-  width: 46%;
 }

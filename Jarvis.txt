@@ -1,4 +1,4 @@
-JARVIS Horizon 0.17.0 pour iPad, téléphone et ordinateur
+JARVIS Horizon 0.18.0 pour iPad, téléphone et ordinateur
 ======================================================
 
 Mettre à jour une installation existante
@@ -37,8 +37,8 @@ Au quotidien
 • Dans Réglages, choisis Aurore, Alpages ou Crépuscule. La sélection est
   immédiate. Ton prénom est facultatif. Pour calmer les effets, coche
   « Réduire les animations ». Le réglage d’iPadOS est aussi respecté.
-• Touche l’orbe ou la loupe pour trouver une action. Avec un clavier,
-  utilise ⌘ K. L’icône en haut à droite ouvre le mode horloge.
+• Touche l’heure ou la loupe pour trouver une action. Avec un clavier,
+  utilise ⌘ K. L’icône en haut à droite ouvre l’horloge avec l’orbe animé.
 • Touche la météo pour voir les cinq jours, les températures, le vent et les
   risques de pluie. Le réglage de la ville se trouve dans Réglages.
 • Tape « Conseil demain à 16h30 » ou « Dos biceps lundi à 19h » sur
@@ -68,9 +68,10 @@ Au quotidien
   entière. Le crayon ouvre un rendez-vous. Le livre ouvre la fiche du cours.
   Le fichier .ics contient la semaine sélectionnée, en heure locale. Il
   s’agit d’un export ponctuel. Un nouvel import peut créer des doublons.
-• EPS conserve un brouillon en mémoire pour chaque créneau. Enregistre
-  avant de fermer ou de recharger JARVIS. La fiche du créneau est réutilisée
-  chaque semaine. Tu peux aussi la copier et l’imprimer.
+• L’onglet Proches remplace EPS. Le livre à côté du cours dans Agenda
+  ouvre sa fiche. Les anciennes fiches restent disponibles. La fiche d’un
+  créneau sert chaque semaine. Tu peux la copier ou l’imprimer. Enregistre
+  les brouillons avant de fermer Jarvis.
 • Sport permet de reprendre un exercice, de le modifier et de consulter
   les records. Le graphique suit les 12 derniers jours d’entraînement de
   l’exercice, en charge ou en répétitions pour les exercices sans charge.
@@ -80,6 +81,41 @@ Au quotidien
   affichée dans l’ancienne version était fictive, corrige-la ou supprime
   l’entrée dans l’historique. Une installation vierge démarre sans repas.
 • En écran partagé étroit, le bouton Plus donne accès aux autres espaces.
+
+Proches
+-------
+Ajoute un prénom ou un surnom. Choisis un rappel tous les 7, 14, 30 ou
+90 jours, ou désactive-le. Le délai part du dernier échange noté, à défaut
+du jour où tu as ajouté la personne. Tu peux préciser son anniversaire
+au format JJ/MM. Le 29 février est rappelé le 28 les années sans 29 février.
+
+Touche + à côté d’un nom pour noter un appel, un message ou une rencontre.
+Tu peux corriger la date et ajouter une note. Touche le nom pour revoir
+l’historique, corriger une entrée ou planifier un rendez-vous. Tu peux
+aussi choisir un proche en créant ou en modifiant un rendez-vous dans
+Agenda. Le rendez-vous ne vaut pas confirmation d’un échange.
+
+Les anniversaires et les rappels du jour apparaissent sur l’accueil et
+dans Agenda. Aucun appel ni message n’est envoyé. Jarvis n’accède pas à
+ton répertoire. Les notes et l’historique restent sur cet appareil.
+
+Compléments alimentaires
+-------------------------
+Sur l’accueil, touche Compléments à côté d’Habitudes, puis Ajouter un
+complément. Le même suivi est disponible dans Sport. Indique les jours,
+la date de départ et, si tu le souhaites, la quantité, l’heure et le stock.
+Le stock correspond au nombre de prises restantes, quelle que soit l’unité
+de la quantité. Lors d’un réapprovisionnement, saisis le nouveau total restant.
+
+Touche une ligne pour valider la prise du jour ou annuler une erreur. La
+flèche de la carte ouvre la semaine et l’historique. Tu peux y corriger
+les jours passés depuis le début du suivi. Le crayon ouvre les réglages.
+Il y a une case par jour et par fiche. Les prises déjà cochées restent
+visibles quand tu modifies les jours de la semaine.
+
+Jarvis consigne tes choix sans proposer de dose. Les horaires et les
+rappels de proches restent dans l’application. Aucune notification système
+n’est programmée. Ces deux suivis sont indépendants du relais Santé.
 
 Sport et Santé
 --------------
@@ -142,8 +178,11 @@ Sauvegarder et restaurer
 ------------------------
 Dans Réglages, touche Exporter et conserve le fichier .json dans Fichiers.
 Il contient les données personnelles enregistrées, dont la photo de Kishta,
-le carnet, le journal, les lectures, le décor et les sessions terminées.
+le carnet, le journal, les lectures, le décor, les sessions terminées,
+les proches, leurs notes et les compléments avec leur historique.
 Une sauvegarde antérieure à Horizon laisse le carnet existant intact.
+Une sauvegarde antérieure à la version 0.18 laisse les proches et les
+compléments existants intacts.
 Le fichier est en clair. Ne l’ajoute jamais au dépôt ou au site public.
 Les imports Santé, les clés du relais, la session Focus en cours, les
 brouillons, les caches et l’adresse du service de trains sont exclus.
@@ -191,6 +230,8 @@ Les tests nécessitent Node.js et Playwright avec Chromium et WebKit.
   BROWSER=webkit node tests/parcours.cjs
   node tests/carnet.cjs
   BROWSER=webkit node tests/carnet.cjs
+  node tests/proches.cjs
+  BROWSER=webkit node tests/proches.cjs
 Ils lancent un serveur temporaire et utilisent des profils vides. Les
 réponses des services externes sont simulées. Les licences des polices
 et icônes sont dans assets/LICENCES.txt. L’import ZIP utilise fflate 0.8.2

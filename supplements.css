@@ -1,0 +1,272 @@
+/* Le suivi occupe la même carte que les habitudes sur l’accueil. */
+#habits {
+  container-type: inline-size;
+}
+.routineHead {
+  gap: 10px;
+}
+.routineHead .altTab {
+  font-size: clamp(13px, 4.4cqw, 16px);
+  gap: 5px;
+}
+.routineHead .altTab i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-color);
+}
+.routineHead h2 {
+  margin-right: 0;
+}
+.routineHead .counter {
+  font-size: 12px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+}
+@container (max-width:295px) {
+  .routineHead {
+    gap: 7px;
+  }
+  .routineHead .counter {
+    display: none;
+  }
+  .routineHead h2 {
+    font-size: 15px;
+  }
+  .routineHead .altTab {
+    padding-left: 9px;
+  }
+}
+@container (max-width:225px) {
+  .routineHead {
+    gap: 3px;
+  }
+  .routineHead h2 {
+    font-size: 13px;
+  }
+  .routineHead .altTab {
+    padding-left: 4px;
+    font-size: 12px;
+  }
+  .routineHead .tool {
+    width: 34px;
+  }
+}
+.supplementRows {
+  max-height: clamp(200px, 24dvh, 276px);
+  overflow: auto;
+  scrollbar-width: thin;
+  justify-content: flex-start;
+}
+.supplementRows p {
+  margin-block: auto;
+  max-width: 32ch;
+}
+.supplementRows .textAction {
+  margin: 0;
+  flex-shrink: 0;
+}
+.supplementRows .supplementCheck {
+  min-height: 50px;
+}
+.supplementCheck b,
+.supplementCheck small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-weight: 550;
+}
+.supplementCheck small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.suppGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  column-gap: 24px;
+}
+.suppGrid .supplementCheck {
+  min-height: 58px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.suppHeading,
+.suppHeading h2,
+.suppEdit,
+.presetList {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.suppHeading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.suppHeading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+#suppPanel p {
+  margin-top: 12px;
+}
+#suppPanel .row {
+  gap: 8px;
+  margin: 0;
+}
+#suppPanel .btn {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.suppSheet {
+  width: min(610px, 94vw);
+}
+#suppWeek .suppHeading {
+  margin-bottom: 10px;
+}
+.weekTitle {
+  font-weight: 620;
+  min-height: 44px;
+}
+.weekItem {
+  border-top: 1px solid var(--line);
+  padding-block: 14px 20px;
+}
+.accessibleLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.suppEdit {
+  width: 100%;
+  text-align: left;
+}
+.suppEdit span:nth-child(2) {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.suppEdit small {
+  display: block;
+  margin-top: 3px;
+}
+.suppEdit .stock {
+  color: var(--accent-color);
+}
+.suppDays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 12px;
+}
+.suppDays button,
+.suppDays label span {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.suppDays button[aria-current] {
+  color: var(--accent-color);
+  font-weight: 700;
+}
+.suppDays button i,
+.suppDays label span {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  width: 100%;
+  background: #c9deed07;
+}
+.suppDays button i {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  font-style: normal;
+}
+.suppDays :disabled i {
+  border-style: dashed;
+  background: none;
+}
+.suppDays [aria-pressed='true'] i,
+.suppDays :checked + span {
+  background: var(--softGlow);
+  color: var(--accent-color);
+  border-color: rgba(var(--accent-rgb), 0.43);
+}
+.suppDays label {
+  position: relative;
+  cursor: pointer;
+}
+.suppDays label input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.suppDays input:focus-visible + span {
+  outline: 2px solid var(--accent-color);
+}
+#suppForm fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+#suppForm legend {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 0;
+}
+.suppPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.presetList {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.presetList button {
+  padding: 7px 10px;
+  font-size: 13px;
+  border-radius: 9px;
+  color: var(--muted);
+  background: #d6e8ed0c;
+}
+.presetList button:hover,
+.suppEdit:hover strong {
+  color: var(--accent-color);
+}
+#suppWeek .sub {
+  margin-top: 12px;
+}
+@media (max-width: 500px) {
+  .suppDays {
+    gap: 3px;
+  }
+  .suppDays button span {
+    font-size: 11px;
+    white-space: normal;
+    line-height: 1.45;
+  }
+  #suppWeek .suppHeading {
+    font-size: 14px;
+    gap: 0;
+  }
+}
+@media (max-width: 374px) {
+  .suppPair {
+    grid-template-columns: 1fr;
+  }
+  .suppDays button span {
+    width: 3ch;
+  }
+}

@@ -199,6 +199,7 @@ function gymPage() {
   return (
     `<section class="card" id="bodyPanel">${muscleContent()}</section>` +
     trainingCards() +
+    supplements.panel() +
     healthPage(ordered) +
     card(gymEdit ? 'Modifier l’exercice' : 'Journal de musculation', gymForm(names), true, 'gymPanel') +
     card(

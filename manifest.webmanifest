@@ -2,7 +2,7 @@
   "id": "./",
   "name": "JARVIS Dashboard",
   "short_name": "JARVIS",
-  "description": "Agenda, carnet, habitudes, concentration, EPS et entraînement.",
+  "description": "Agenda, carnet, habitudes, proches, concentration et entraînement.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",

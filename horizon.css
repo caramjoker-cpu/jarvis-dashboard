@@ -6,31 +6,33 @@ body {
   --edge: clamp(24px, 3vw, 64px);
   --pad: clamp(18px, 1.55vw, 28px);
   --gap: clamp(14px, 1.35vw, 23px);
-  --glass: rgba(7, 19, 29, 0.63);
-  --rim: rgba(209, 235, 248, 0.18);
+  --bg: #101518;
+  --panel: #1b2227;
+  --glass: rgba(28, 35, 40, 0.89);
+  --rim: #e1eef01c;
   --photo: url(assets/aurore.webp);
-  --accent-rgb: 124, 246, 200;
+  --accent-rgb: 164, 220, 202;
   --accent-color: rgb(var(--accent-rgb));
   --headline: Manrope, -apple-system, sans-serif;
   --ink: #06161b;
   --softGlow: rgba(var(--accent-rgb), 0.11);
-  --muted: #b3c5ce;
-  --line: #ddf0ff1c;
+  --muted: #aebdc3;
+  --line: #ddf0ff18;
   overflow-x: clip;
 }
 body[data-theme='alpes'] {
   --photo: url(assets/alpes.webp);
-  --accent-rgb: 255, 183, 116;
-  --glass: rgba(30, 23, 29, 0.74);
-  --rim: #ffddb532;
+  --accent-rgb: 238, 201, 164;
+  --glass: rgba(38, 33, 34, 0.9);
+  --rim: #ffddb521;
   --panel: #261e24;
   --muted: #d0c0b9;
 }
 body[data-theme='crepuscule'] {
   --photo: url(assets/crepuscule.webp);
-  --accent-rgb: 203, 185, 255;
-  --glass: rgba(20, 19, 41, 0.75);
-  --rim: #eee0ff30;
+  --accent-rgb: 199, 193, 231;
+  --glass: rgba(30, 30, 42, 0.9);
+  --rim: #eee0ff1c;
   --panel: #211e33;
   --muted: #c0bbd8;
 }
@@ -54,22 +56,25 @@ html {
   content: '';
   background: var(--photo) center 44% / cover no-repeat;
   transition: opacity 0.55s;
-  opacity: 0.42;
+  filter: saturate(0.39);
+  opacity: 0.19;
 }
 .homeView #sky:before {
-  opacity: 1;
+  opacity: 0.8;
+}
+.focusMode #sky:before {
+  opacity: 0.88;
+  filter: saturate(0.64);
 }
 #sky:after {
   content: '';
   background:
-    linear-gradient(
-      180deg,
-      rgba(0, 7, 18, 0.4),
-      transparent 30%,
-      rgba(1, 8, 15, 0.35) 61%,
-      rgba(0, 6, 14, 0.62)
-    ),
-    linear-gradient(90deg, rgba(1, 9, 21, 0.58), transparent 52%, rgba(0, 7, 14, 0.1));
+    radial-gradient(ellipse 29% 27% at 87% 24%, #0c151d87, transparent),
+    linear-gradient(180deg, #0d14185c, transparent 26%, var(--bg) 72%),
+    linear-gradient(90deg, #0b1118a8, transparent 59%, #0c151d66);
+}
+.focusMode #sky:after {
+  background: linear-gradient(180deg, #0d141840, #10151b6b);
 }
 [data-theme='crepuscule'] #sky:before {
   background-size: cover;
@@ -86,7 +91,7 @@ html {
   contain: paint;
   mask-image: linear-gradient(black 68%, transparent);
 }
-.homeView .starlight {
+.focusMode .starlight {
   display: block;
 }
 .starlight i {
@@ -137,22 +142,25 @@ html {
 #nav,
 #quick,
 .notebookNav {
-  background: linear-gradient(130deg, #dff8ff0b, #dff8ff03 60%), var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(115%);
-  backdrop-filter: blur(24px) saturate(115%);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   border: 1px solid var(--rim);
-  box-shadow:
-    inset 0 1px 0 #ffffff0f,
-    0 10px 24px #01070f20;
+  box-shadow: none;
 }
 .card,
 .tile {
-  border-radius: 24px;
+  border-radius: 17px;
 }
-.small {
-  background:
-    radial-gradient(ellipse at 100% 100%, var(--glow), transparent 86%),
-    linear-gradient(135deg, #dff8ff09, transparent), var(--glass);
+.tile {
+  --tint: var(--muted);
+}
+.tile .textAction {
+  color: var(--accent-color);
+}
+.tileHead h2 svg {
+  color: var(--muted);
+  stroke-width: 1.65;
 }
 .card h2 .icon,
 .tool:hover {
@@ -168,7 +176,7 @@ select option {
   color: var(--text);
 }
 .btn.primary {
-  box-shadow: 0 2px 14px var(--softGlow);
+  box-shadow: none;
   color: var(--ink);
 }
 .btn,
@@ -210,7 +218,7 @@ dialog::backdrop {
 #cards > .tile,
 #cards > .card,
 .notebookNav {
-  animation: appear 0.5s cubic-bezier(0.15, 0.83, 0.3, 1) both;
+  animation: appear 0.33s cubic-bezier(0.15, 0.83, 0.3, 1) both;
 }
 #cards > .tile:nth-child(2) {
   animation-delay: 0.045s;
@@ -257,17 +265,14 @@ main {
   z-index: 2;
 }
 .brand {
-  gap: 12px;
+  gap: 10px;
   min-height: 44px;
-  font:
-    600 21px Space,
-    sans-serif;
-  letter-spacing: 0.23em;
+  font: 600 18px Space, sans-serif;
+  letter-spacing: 0.16em;
 }
 .brand svg {
   color: var(--accent-color);
-  width: 37px;
-  filter: drop-shadow(0 0 11px var(--softGlow));
+  width: 30px;
 }
 #pageTitle {
   margin-left: 24px;
@@ -291,14 +296,14 @@ main {
 .top-tools .tool {
   color: #f3fbff;
   border-radius: 50%;
-  filter: drop-shadow(0 1px 6px #0007);
+  opacity: .88;
 }
 #network,
 #running {
   font-size: 13px;
   font-weight: 650;
   gap: 9px;
-  text-shadow: 0 1px 6px #0009;
+  color: #d3dee2;
 }
 #network {
   padding-right: 22px;
@@ -310,8 +315,7 @@ main {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #83ffd0;
-  box-shadow: 0 0 12px #63ffcfa8;
+  background: var(--accent-color);
 }
 #network.offline:before {
   background: #ffc080;
@@ -342,7 +346,7 @@ main {
   top: max(var(--side), env(safe-area-inset-top));
   bottom: max(var(--side), env(safe-area-inset-bottom));
   gap: clamp(3px, 0.7vh, 10px);
-  border-radius: 27px;
+  border-radius: 20px;
   padding: 12px 8px;
   width: var(--rail);
   overflow: auto;
@@ -359,7 +363,7 @@ main {
   max-height: 99px;
   color: var(--muted);
   justify-content: center;
-  border-radius: 18px;
+  border-radius: 12px;
   position: relative;
 }
 #nav button svg {
@@ -369,12 +373,8 @@ main {
   transition: transform 0.35s;
 }
 #nav button.active {
-  background: linear-gradient(150deg, rgba(var(--accent-rgb), 0.21), var(--softGlow));
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.23);
+  background: var(--softGlow);
   color: var(--accent-color);
-}
-#nav .active svg {
-  filter: drop-shadow(0 0 9px rgba(var(--accent-rgb), 0.25));
 }
 #nav .overflowBtn {
   display: none;
@@ -394,7 +394,7 @@ main {
   }
   .btn.primary:hover,
   .startFocus:hover {
-    box-shadow: 0 0 23px rgba(var(--accent-rgb), 0.21);
+    filter: brightness(1.09);
   }
 }
 /* Accueil */
@@ -411,7 +411,7 @@ main {
   justify-content: space-between;
   flex: 1 0 auto;
   min-height: 254px;
-  padding: 8px 6.3% 26px 0;
+  padding: 8px 2% 26px 0;
 }
 .welcome {
   min-width: 0;
@@ -420,16 +420,16 @@ main {
   animation: openPanel 0.62s ease-out;
 }
 #date {
-  margin: 0 0 12px 4px;
-  color: #edfcff;
-  font-weight: 650;
+  margin: 0 0 10px 2px;
+  color: #d3dfe4;
+  font-weight: 550;
   font-size: clamp(13px, 1.06vw, 17px);
-  letter-spacing: 0.065em;
+  letter-spacing: 0.015em;
   text-shadow: 0 1px 14px #0009;
 }
 #hello {
-  font-weight: 450;
-  font-size: clamp(60px, 5.7vw, 98px);
+  font-weight: 480;
+  font-size: clamp(52px, 4.65vw, 84px);
   letter-spacing: -0.043em;
   line-height: 1.12;
   text-shadow: 0 2px 24px #03172780;
@@ -447,13 +447,10 @@ main {
   display: flex;
   align-items: center;
   width: min(36vw, 540px);
-  padding: 6px 7px 6px 9px;
-  border-radius: 100px;
-  background: #0e202d83;
-  border-color: #e5ffff50;
-  box-shadow:
-    inset 0 1px #ffffff0b,
-    0 4px 22px #0001;
+  padding: 4px;
+  border-radius: 14px;
+  background: #141c23a6;
+  border-color: #e5ffff38;
 }
 #quick:focus-within {
   border-color: var(--accent-color);
@@ -465,8 +462,8 @@ main {
   flex: none;
   width: 42px;
   height: 42px;
-  border-radius: 50%;
-  color: var(--accent-color);
+  border-radius: 10px;
+  color: var(--muted);
 }
 #quick #quickTitle {
   background: none;
@@ -480,11 +477,11 @@ main {
   color: #d7e3ed;
 }
 #quick button:last-child {
-  background: var(--accent-color);
-  color: var(--ink);
+  background: var(--softGlow);
+  color: var(--accent-color);
 }
 #quick button:hover {
-  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.23);
+  background: rgba(var(--accent-rgb),.2);
 }
 /* Cadran avec les voiles de l’orbe */
 .timedate {
@@ -642,6 +639,32 @@ main {
 }
 .core:hover #orb canvas {
   filter: brightness(1.3);
+}
+/* Le cadran animé reste dans le mode horloge. */
+body:not(.focusMode) #orb {
+  visibility: hidden;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body:not(.focusMode) #sphere,
+body:not(.focusMode) #orb::before,
+body:not(.focusMode) #orb::after {
+  display: none;
+}
+body:not(.focusMode) #clock {
+  font-size: calc(var(--size) * .30);
+  font-weight: 370;
+  letter-spacing: -.05em;
+  text-shadow: 0 2px 22px #09151b60;
+}
+body:not(.focusMode) #weather {
+  width: 100%;
+  color: #e3eaec;
+}
+@media(min-width:700px){
+  body:not(.focusMode) #weather {font-size:clamp(14px,1.1vw,18px)}
 }
 /* Horloge plein écran */
 .focusMode #top,
@@ -815,7 +838,7 @@ main {
   padding: 6px 0;
   color: var(--muted);
   font-size: 12px;
-  border-radius: 14px;
+  border-radius: 10px;
 }
 .weekStrip b {
   font-size: 17px;
@@ -834,15 +857,14 @@ main {
   background: #d7e9f688;
 }
 .weekStrip button[aria-current] {
-  background: var(--accent-color);
-  color: var(--ink);
-  box-shadow: 0 0 20px var(--softGlow);
+  background: rgba(var(--accent-rgb),.14);
+  color: var(--accent-color);
 }
 .weekStrip [aria-current] b {
   color: inherit;
 }
 .weekStrip [aria-current] .hasEvent {
-  background: var(--ink);
+  background: currentColor;
 }
 .slot {
   min-height: 56px;
@@ -925,6 +947,11 @@ main {
 .sigil:is([data-mark='leaf'], [data-mark='footprints'], [data-mark='target']) {
   --color: #86e9c2;
 }
+.habitLine .sigil {
+  background: none;
+  color: var(--muted);
+  width: 23px;
+}
 .waterMeter {
   font-size: 13px;
   color: var(--muted);
@@ -985,7 +1012,7 @@ button .seal.full {
   width: clamp(131px, 16.3dvh, 175px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 58%, var(--softGlow) 90%, transparent 99%);
+  background: transparent;
 }
 .dial svg {
   position: absolute;
@@ -994,7 +1021,7 @@ button .seal.full {
   height: 100%;
   transform: rotate(-90deg);
   fill: none;
-  stroke-width: 5;
+  stroke-width: 2.8;
 }
 .rail {
   stroke: #ffffff14;
@@ -1003,13 +1030,7 @@ button .seal.full {
   stroke: var(--accent-color);
   stroke-dasharray: var(--remaining, 300) 300;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), 0.38));
   transition: stroke-dasharray 0.5s linear;
-}
-.ticks {
-  stroke: #cbe9eb6b;
-  stroke-dasharray: 0.6 3.4;
-  stroke-width: 4.5;
 }
 .dial b {
   font-size: clamp(28px, 3.55dvh, 40px);
@@ -1034,7 +1055,7 @@ button .seal.full {
 }
 .startFocus {
   background: var(--accent-color);
-  border-radius: 32px;
+  border-radius: 11px;
   color: var(--ink);
   padding: 11px 18px;
   font-size: 14px;
@@ -1062,15 +1083,6 @@ button .seal.full {
 .preview small,
 .small .textAction {
   font-size: clamp(12px, 0.92vw, 14px);
-}
-.benfica .watermark {
-  width: 53%;
-}
-.cat .watermark {
-  width: 46%;
-}
-.watermark {
-  opacity: 0.9;
 }
 #trainHome .btn {
   flex: auto;
@@ -1872,7 +1884,7 @@ button .seal.full {
     --size: clamp(204px, 21vh, 26vw);
   }
   #hello {
-    font-size: clamp(52px, 8vw, 72px);
+    font-size: clamp(48px, 7vw, 66px);
   }
   #quick {
     width: 48vw;
@@ -2084,12 +2096,6 @@ button .seal.full {
   }
   .small .preview {
     min-height: 100px;
-  }
-  .small .watermark {
-    max-width: 160px;
-  }
-  .small.music .watermark {
-    max-width: 182px;
   }
   .small.cat .watermark:has(img) {
     max-width: 98px;
@@ -2352,6 +2358,10 @@ button .seal.full {
   .tileHead h2 {
     font-size: 16px;
   }
+  #daily .tileHead h2 svg {display: none}
+  #daily .tileHead button {white-space: nowrap; gap: 5px}
+  #daily .altTab {font-size: 13px; padding-left: 9px}
+  #daily .altTab b {padding: 2px 6px}
   .timerTile .dial {
     width: 116px;
   }
@@ -2455,7 +2465,7 @@ body:not([data-theme='alpes']) #bodyPanel {
 }
 body:not([data-theme='alpes']) #cityLights {
   filter: hue-rotate(155deg) saturate(0.8);
-  opacity: 0.84;
+  opacity: 0.23;
 }
 body[data-theme='crepuscule'] #cityLights {
   filter: hue-rotate(250deg);
@@ -2512,7 +2522,7 @@ body[data-theme='crepuscule'] #cityLights {
   color: var(--accent-color);
 }
 .trainingCards .card {
-  background: linear-gradient(125deg, #d9eaff09, transparent), var(--glass);
+  background: var(--glass);
 }
 .trainingCards .planColumn button,
 .trainingCards .planColumn span {

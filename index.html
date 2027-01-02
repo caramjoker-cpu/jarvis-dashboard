@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="kishta.css">
   <link rel="stylesheet" href="modules.css">
   <link rel="stylesheet" href="horizon.css">
+  <link rel="stylesheet" href="people.css">
+  <link rel="stylesheet" href="supplements.css">
 </head>
 <body>
   <div id="sky" aria-hidden="true"><div class="starlight"></div></div>
@@ -51,6 +53,7 @@
           <input required maxlength="100" id="quickTitle" aria-label="Ajouter une tâche ou un rendez-vous" placeholder="Une tâche, un rendez-vous…">
           <button aria-label="Continuer" title="Continuer"></button>
         </form>
+        <button id="peopleToday" data-tab="Proches" hidden></button>
       </div>
       <div class="timedate">
         <button data-action="commands" class="core" aria-labelledby="clock commandTip"><span id="orb" aria-hidden="true"><span id="sphere"></span></span>
@@ -82,6 +85,8 @@
   <script src="services.js"></script>
   <script src="preferences.js"></script>
   <script src="life.js"></script>
+  <script src="people.js"></script>
+  <script src="supplements.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>

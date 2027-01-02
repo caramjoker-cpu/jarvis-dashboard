@@ -163,8 +163,8 @@ const life = (() => {
   }
   function init() {
     document.body.dataset.theme = data.theme;
-    $('quick').firstElementChild.innerHTML = icon('sparkles', 21);
-    $('quick').lastElementChild.innerHTML = icon('arrow-up', 21);
+    $('quick').firstElementChild.innerHTML = icon('plus', 20);
+    $('quick').lastElementChild.innerHTML = icon('arrow-right', 19);
     $('orb').style.setProperty('--secondOffset', -new Date().getSeconds() + 's');
     const dust = document.querySelector('.starlight');
     for (let i = 1; i <= 38; i++) {
@@ -213,9 +213,10 @@ const life = (() => {
     if ($('slots')) replaceContents('slots', agendaPreview());
   }
   function homeHabits() {
+    if (supplements.visible()) return supplements.home();
     const n = water.days[today()] || 0;
     const completed = data.habits.filter((h) => h.days.includes(today())).length + Number(n >= water.goal);
-    return `${tileHeader('target', 'Habitudes', action('week', 'arrow-up-right', 'Suivre mes habitudes'), `<span class="counter">${completed}/${data.habits.length + 1}</span>`)}
+    return `${supplements.header(`${completed}/${data.habits.length + 1}`)}
  <div class="habitList">
  <button class="habitLine" data-life="water" aria-label="Hydratation ${gymNumber(n * 0.25)} L · ${n} verres sur ${water.goal}"><span class="sigil" data-mark="droplets">${icon('droplets')}</span><span>Hydratation</span>
  <span class="waterMeter">${gymNumber(n * 0.25)} L</span><span class="seal ${n >= water.goal ? 'full' : ''}">${icon(n >= water.goal ? 'check' : 'plus', 16)}</span></button>
@@ -342,7 +343,7 @@ const life = (() => {
         'Pour avancer',
         `<p class="soft">Choisis un créneau pour ta prochaine priorité.</p>${[
           ['timer-open', 'timer', 'Lancer une session Focus'],
-          ['lesson', 'graduation-cap', 'Préparer le prochain cours EPS'],
+          ['people', 'users-round', 'Prendre des nouvelles'],
           ['training', 'dumbbell', 'Planifier une séance'],
         ]
           .map(
@@ -401,14 +402,14 @@ const life = (() => {
       })
       .join('');
     return `<section class="card fullPanel"><div class="weekHead"><h2>Mes objectifs</h2><button class="btn primary" data-life="new-goal">${icon('plus', 18)} Nouvel objectif</button></div>
- ${list ? '' : '<p class="soft">Définis ce que tu veux accomplir, par exemple préparer 6 fiches EPS. Ajuste ensuite ta progression à ton rythme.</p>'}</section>${list}`;
+ ${list ? '' : '<p class="soft">Définis ce que tu veux accomplir, par exemple lire 6 livres. Ajuste ensuite ta progression à ton rythme.</p>'}</section>${list}`;
   }
   function goalEditor(g) {
     modal(
       g ? 'Modifier l’objectif' : 'Nouvel objectif',
       `<form id="goalForm" class="stack">
  <label>Objectif<input id="goalTitle" required maxlength="100" value="${esc(g?.title)}" placeholder="Préparer le cycle de natation"></label>
- <label>Unité<input id="unit" maxlength="28" required value="${esc(g?.unit)}" placeholder="fiches EPS"></label>
+ <label>Unité<input id="unit" maxlength="28" required value="${esc(g?.unit)}" placeholder="livres"></label>
  <label>Cible<input id="target" type="number" min="1" max="999999" required value="${g?.target || ''}" placeholder="6"></label>
  <label>Déjà réalisé<input id="current" type="number" min="0" required value="${g?.current || 0}"></label>
  <label>Échéance (facultatif)<input type="date" id="deadline" value="${g?.deadline || ''}"></label>
@@ -556,7 +557,7 @@ const life = (() => {
   function timerFace() {
     return `<div class="countdown">
  <button class="dial" data-life="timer-open" title="Durée et historique de Focus">
- <svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="73" pathLength="300" class="rail"/><circle cx="80" cy="80" r="73" pathLength="300" class="arc"/><circle cx="80" cy="80" r="63" pathLength="240" class="ticks"/></svg>
+ <svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="73" pathLength="300" class="rail"/><circle cx="80" cy="80" r="73" pathLength="300" class="arc"/></svg>
  <b id="remaining">${faceTime(remaining())}</b><span id="timerLabel">Concentration</span></button>
  <div class="timerControls">${action('duration', 'settings-2', 'Régler la durée')}<button class="startFocus" data-life="start"></button>${action('reset', 'rotate-ccw', 'Réinitialiser')}</div>
  </div>`;
@@ -844,8 +845,8 @@ const life = (() => {
         navigate('Sport');
         editPlan(parseTraining(''));
         break;
-      case 'lesson':
-        openEPS();
+      case 'people':
+        navigate('Proches');
         break;
       case 'journal':
         open('journal');
