@@ -1,5 +1,5 @@
-JARVIS 0.16.4 pour iPad
-=======================
+JARVIS Horizon 0.17.0 pour iPad, téléphone et ordinateur
+======================================================
 
 Mettre à jour une installation existante
 ----------------------------------------
@@ -15,12 +15,15 @@ un changement de domaine peut donner accès à un espace de stockage différent.
    publication existants. L’ancienne page index.html seule ne suffit plus.
 3. Une fois la publication terminée, ferme les fenêtres JARVIS et relance
    l’application en ligne. Vérifie la version dans Réglages.
+   Si l’ancien écran persiste, ouvre actualiser.html à la même adresse
+   (sans paramètres), puis choisis « Mettre à jour et ouvrir Jarvis ».
+   L’accueil s’ouvrira une fois la nouvelle version activée.
 4. Si JARVIS est déjà installé, garde l’icône existante. Pour une première
    installation, ouvre le site dans Safari, touche Partager puis Sur l’écran
    d’accueil et ouvre JARVIS en ligne depuis cette icône.
 5. Dans Réglages, attends la mention « Application disponible hors ligne ».
-   Pour les mises à jour suivantes, ferme toutes les fenêtres de JARVIS dès
-   que la nouvelle version est prête, puis ouvre de nouveau l’application.
+   Pour les mises à jour suivantes, enregistre tes saisies puis utilise
+   « Vérifier les mises à jour en ligne » dans Réglages.
 
 Avant une publication publique, vérifie le planning hebdomadaire dans
 planning.js. Comme dans la version précédente, les horaires récurrents et les
@@ -29,14 +32,38 @@ un hébergement à accès restreint si ces informations doivent rester privées.
 
 Au quotidien
 ------------
-• La barre de navigation se trouve en bas. En fenêtre étroite, touche
-  Plus pour retrouver les autres espaces et les réglages.
-• Dans Réglages, coche « Suspendre les animations de l’orbe » si tu préfères
-  une image fixe. Le réglage Réduire les animations d’iPadOS est respecté.
+• La navigation se trouve à gauche sur les écrans larges et en bas sur les
+  petits écrans. Plus donne accès aux autres espaces en fenêtre étroite.
+• Dans Réglages, choisis Aurore, Alpages ou Crépuscule. La sélection est
+  immédiate. Ton prénom est facultatif. Pour calmer les effets, coche
+  « Réduire les animations ». Le réglage d’iPadOS est aussi respecté.
 • Touche l’orbe ou la loupe pour trouver une action. Avec un clavier,
   utilise ⌘ K. L’icône en haut à droite ouvre le mode horloge.
 • Touche la météo pour voir les cinq jours, les températures, le vent et les
   risques de pluie. Le réglage de la ville se trouve dans Réglages.
+• Tape « Conseil demain à 16h30 » ou « Dos biceps lundi à 19h » sur
+  l’accueil. Vérifie la destination, la date et les heures avant de
+  valider. La reconnaissance de mots clés et d’horaires se fait sur
+  l’appareil. Sans horaire, tu peux créer une tâche et la rendre prioritaire.
+• Touche Tâches à côté d’Agenda pour les prochaines priorités. Dans Carnet,
+  touche un intitulé pour le modifier, le reporter au lendemain ou l’effacer.
+  L’agenda présente aussi les tâches. Le fichier .ics garde les événements.
+• Carnet > Ma semaine réunit les habitudes, les tâches achevées, le temps de
+  concentration et les jours de sport et d’écriture. L’anneau cumule les
+  validations de chaque habitude dans la limite de son objectif, hydratation
+  comprise. Les objectifs en vigueur s’appliquent aux semaines affichées.
+  Les habitudes proposées sont modifiables. Touche leur nom pour choisir
+  leur fréquence, les placer en tête ou les supprimer. Les trois premières
+  sont sur l’accueil. Le compteur d’eau est celui de Sport.
+• Dans Objectifs, choisis une unité et une cible. Les touches + et −
+  ajustent le total manuellement. Le Journal garde une page par date et
+  l’enregistre à chaque modification sur cet appareil.
+• Dans Focus, choisis librement une tâche et une durée de 1 à 180 minutes.
+  Une session se termine à l’heure prévue même si tu changes d’espace.
+  À la réouverture, Jarvis comptabilise la session arrivée à échéance.
+  Aucune alarme système n’est programmée en arrière-plan.
+• Multimédia regroupe Deezer et les lectures. Touche une couverture pour
+  mettre à jour ta page ou modifier les informations du livre.
 • Dans Agenda, change de semaine, touche une date ou affiche la semaine
   entière. Le crayon ouvre un rendez-vous. Le livre ouvre la fiche du cours.
   Le fichier .ics contient la semaine sélectionnée, en heure locale. Il
@@ -114,10 +141,12 @@ Consulte « Confidentialité et calculs » pour les détails.
 Sauvegarder et restaurer
 ------------------------
 Dans Réglages, touche Exporter et conserve le fichier .json dans Fichiers.
-Il contient les données personnelles enregistrées, dont la photo de Kishta.
+Il contient les données personnelles enregistrées, dont la photo de Kishta,
+le carnet, le journal, les lectures, le décor et les sessions terminées.
+Une sauvegarde antérieure à Horizon laisse le carnet existant intact.
 Le fichier est en clair. Ne l’ajoute jamais au dépôt ou au site public.
-Les imports Santé, les brouillons, les caches et l’adresse du service
-de trains sont exclus.
+Les imports Santé, les clés du relais, la session Focus en cours, les
+brouillons, les caches et l’adresse du service de trains sont exclus.
 
 Pour changer d’installation, exporte depuis l’ancienne, puis utilise
 Restaurer dans la nouvelle. Vérifie le résumé avant de remplacer les données.
@@ -160,6 +189,8 @@ que la liste des fichiers mis en cache inclut chaque nouvelle ressource.
 Les tests nécessitent Node.js et Playwright avec Chromium et WebKit.
   node tests/parcours.cjs
   BROWSER=webkit node tests/parcours.cjs
+  node tests/carnet.cjs
+  BROWSER=webkit node tests/carnet.cjs
 Ils lancent un serveur temporaire et utilisent des profils vides. Les
 réponses des services externes sont simulées. Les licences des polices
 et icônes sont dans assets/LICENCES.txt. L’import ZIP utilise fflate 0.8.2

@@ -223,6 +223,8 @@ function paintWeather() {
   const w = weather.data;
   const [glyph, label] = w ? conditions(w.code, w.night) : ['cloud', freshness(weather)];
   const day = stale(weather) ? null : w?.days[0];
+  $('weather').classList.toggle('cached', stale(weather));
+  $('weather').title = label + (stale(weather) ? ' · En mémoire' : '');
   $('weather').innerHTML =
     `<span class="location">${icon('map-pin', 16)} ${esc(w?.name || state.city)} ${icon('chevron-right', 16)}</span>
   <span class="degrees ${glyph}">${icon(glyph, 45)}${w ? measure(w.temp) : '—'}</span>

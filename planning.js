@@ -191,8 +191,11 @@ function dayPicker(week, today, selected) {
   const days = week
     .map(({ d, date, events }) => {
       const shortDay = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][(d.getDay() + 6) % 7];
-      const label = `${shortDay} ${d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'long' })}, ${events.length} activité${events.length === 1 ? '' : 's'}`;
-      const dots = [...new Set(events.map((e) => e.type))].map((type) => `<i class="${type}"></i>`).join('');
+      const pending = life.countTasks(date);
+      const label = `${shortDay} ${d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'long' })}, ${events.length} activité${events.length === 1 ? '' : 's'}${pending ? ', ' + pending + ' tâche' + (pending > 1 ? 's' : '') : ''}`;
+      const dots = [...new Set(events.map((e) => e.type).concat(pending ? ['todo'] : []))]
+        .map((type) => `<i class="${type}"></i>`)
+        .join('');
       return `<button class="agendaDay" data-action="agenda-day" data-date="${date}"
       aria-label="${esc(label)}" aria-pressed="${date === selected}" ${date === today ? 'aria-current="date"' : ''}>
       <span>${shortDay}</span>
@@ -264,7 +267,8 @@ function agendaPage() {
       ({ d, date, events }) =>
         `<div class="agendaSection">
       <h3>${esc(formatDay(d))}${date === today ? '<span>Aujourd’hui</span>' : ''}</h3>
-      ${events.map(eventMarkup).join('') || '<div class="sub">Aucune activité prévue.</div>'}
+      ${life.agendaTasks(date)}
+      ${events.map(eventMarkup).join('') || '<div class="sub">Aucun créneau prévu.</div>'}
     </div>`,
     )
     .join('');

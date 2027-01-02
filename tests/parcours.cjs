@@ -29,7 +29,9 @@ async function serve() {
       if (!type || !/^(?:assets\/)?[\w.-]+$/.test(file)) throw Error('Fichier absent');
       const body = await fs.readFile(path.join(__dirname, '..', file));
       res.writeHead(200, { 'Content-Type': type });
-      res.end(body);
+      if (file === 'sw.js' && server.simulateUpdate) {
+        res.end(body.toString().replace(/const VERSION = '[^']+';/, "const VERSION = 'test-update';"));
+      } else res.end(body);
     } catch {
       res.writeHead(404);
       res.end();
@@ -279,7 +281,7 @@ async function services(page, url) {
       const forecast = document.getElementById('weekWeather').getBoundingClientRect();
       return {
         round: Math.abs(orb.width - orb.height) < 1 && orb.width > 0,
-        clear: cards.bottom <= dock.top + 1,
+        clear: cards.bottom <= dock.top + 1 || cards.left >= dock.right - 1,
         forecast:
           !forecast.height ||
           Boolean(document.elementFromPoint(forecast.x + 20, forecast.y + 10)?.closest('#weekWeather')),
@@ -335,10 +337,26 @@ async function offline(browser, server) {
   const url = `http://127.0.0.1:${server.address().port}/jarvis-dashboard/`;
   await context.addInitScript(() => Object.defineProperty(navigator, 'onLine', { value: false }));
   const page = await context.newPage();
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(45000);
   await page.goto(url);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.evaluate(() => localStorage.setItem('jarvisCity', 'Rennes'));
+  // L'ancienne fenêtre reste ouverte pendant la bascule vers la nouvelle version.
+  server.simulateUpdate = true;
+  const updater = await context.newPage();
+  await updater.goto(url + 'actualiser.html');
+  await updater.click('#updateHome');
+  await updater.waitForURL(url, { timeout: 50000 });
+  assert.deepEqual(await updater.evaluate(() => caches.keys()), [
+    'jarvis-static:%2Fjarvis-dashboard%2F:test-update',
+  ]);
+  await updater.locator('#nav [data-tab="Réglages"]').click();
+  assert.equal(await updater.inputValue('#city'), 'Rennes');
+  await updater.locator('a[href="./actualiser.html"]').click();
+  await updater.click('#start');
+  await updater.locator('#syncUrl').waitFor();
+  await updater.close();
+  console.log('✓ Mise à jour avec un onglet ouvert, conservation des réglages et accès Santé');
   await page.close();
   await new Promise((resolve) => {
     server.close(resolve);
@@ -557,6 +575,10 @@ async function main() {
     const url = process.env.BASE_URL || `http://127.0.0.1:${server.address().port}/`;
     const executablePath = engine === 'webkit' ? webkit.executablePath() : process.env.CHROMIUM_PATH;
     browser = await (engine === 'webkit' ? webkit : chromium).launch({ executablePath });
+    if (server && process.argv.includes('--offline')) {
+      await offline(browser, server);
+      return;
+    }
     const context = await browser.newContext({
       viewport: { width: 1180, height: 820 },
       isMobile: true,
@@ -584,7 +606,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+module.exports = { serve, isolate };
+if (require.main === module)
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });

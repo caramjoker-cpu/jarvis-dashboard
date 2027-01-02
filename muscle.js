@@ -339,7 +339,10 @@ document.addEventListener('click', (e) => {
     if (target)
       target.scrollIntoView({
         block: 'start',
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        behavior:
+          document.body.classList.contains('static') || matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'instant'
+            : 'smooth',
       });
   }
   if (period) {

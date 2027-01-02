@@ -115,9 +115,7 @@ function soundBars() {
   </svg>`;
 }
 function homePage() {
-  return `<section class="tile today">
-    ${tileHeader('calendar-days', 'Agenda', tool('new-event', 'plus', 'Ajouter un rendez-vous') + jump('Agenda'))}
-    <div id="slots">${agendaPreview()}</div></section>
+  return `${life.home()}
     <section class="tile connections">
     ${tileHeader('train-front', 'Transilien', tool('trains', 'arrow-up-right', 'Voir les départs'), badge('H') + badge('C'))}
     <div id="trainHome">${trainPreview()}</div>
@@ -145,6 +143,7 @@ function newAppointment() {
   $('eventTitle').scrollIntoView({ block: 'center' });
 }
 const commands = [
+  ...life.commands,
   ['Ajouter un rendez-vous', 'calendar-plus', newAppointment],
   ['Préparer le prochain cours EPS', 'graduation-cap', () => openEPS()],
   [
@@ -244,6 +243,7 @@ function tick() {
   if (document.hidden) return;
   const now = new Date();
   const [hours, minutes, seconds] = now.toTimeString().slice(0, 8).split(':');
+  life.tick(now);
   $('sec').textContent = seconds;
   const minute = Math.floor(now.getTime() / MINUTE);
   if (minute === lastMinute) return;
@@ -253,7 +253,7 @@ function tick() {
     now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
   );
   if (state.tab === 'Accueil') {
-    replaceContents('slots', agendaPreview());
+    life.refreshAgenda();
     replaceContents('mealHome', mealPreview());
     paintService(trains);
     paintService(football);
@@ -278,6 +278,7 @@ function connectivity() {
   if (navigator.onLine) refresh();
 }
 initLayout();
+life.init();
 const openSync = location.hash === '#connexion-sante';
 if (openSync || location.hash === '#sport') state.tab = 'Sport';
 window.addEventListener('hashchange', () => {
@@ -306,7 +307,7 @@ if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'fi
       function status() {
         if (registration.waiting)
           updateCacheStatus(
-            'Mise à jour prête. Ferme toutes les fenêtres de JARVIS puis rouvre l’application.',
+            'Mise à jour prête. Enregistre tes saisies puis utilise le bouton ci-dessous pour l’installer.',
           );
         else if (registration.active)
           updateCacheStatus('Application disponible hors ligne sur cet appareil.');

@@ -31,6 +31,7 @@ function deezerPage() {
     )
     .join('');
   return (
+    life.library() +
     card(
       'Deezer',
       `<p class="soft">Ouvre tes playlists, albums et artistes dans Deezer.</p>
@@ -102,6 +103,7 @@ document.addEventListener('submit', (e) => {
 });
 function settingsPage() {
   return (
+    life.appearance() +
     card(
       'Météo',
       `<form id="cityForm" class="stack">
@@ -121,17 +123,18 @@ function settingsPage() {
     ) +
     card(
       'Sauvegarde locale',
-      `<p class="soft">Enregistre dans Fichiers tes rendez-vous, fiches EPS, séances, suivi d’hydratation, favoris, le profil et le journal de Kishta, ainsi que ta ville.</p>
+      `<p class="soft">Enregistre dans Fichiers tes rendez-vous, fiches EPS, séances, suivi d’hydratation, favoris, le profil et le journal de Kishta, ta ville, ton carnet et tes lectures.</p>
     <div class="row"><button class="btn primary" data-action="backup">${icon('download', 17)} Exporter</button>
     <button class="btn" data-action="restore">${icon('upload', 17)} Restaurer</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
     <p class="sub">Le fichier JSON contient tes données personnelles en clair, y compris la photo. Garde-le en lieu sûr. Les données importées de Santé, l’adresse du service de trains et les brouillons sont exclus.</p>`,
       true,
     ) +
     card(
-      'JARVIS · 0.16.4',
+      'JARVIS · 0.17.0',
       `<p class="soft">Dans Safari, touche Partager puis Sur l’écran d’accueil. Ouvre JARVIS une première fois avec Internet pour préparer le mode hors ligne.</p>
     <p id="cacheStatus" class="sub" role="status">${cacheStatus}</p>
-    <label class="motion"><input type="checkbox" id="motion" ${document.body.classList.contains('static') ? 'checked' : ''}> Suspendre les animations de l’orbe</label>
+    <div class="row"><a class="btn" href="./actualiser.html">Vérifier les mises à jour en ligne</a></div>
+    <label class="motion"><input type="checkbox" id="motion" ${document.body.classList.contains('static') ? 'checked' : ''}> Réduire les animations</label>
     <p class="sub">Les données sont stockées sur cet appareil dans cette installation. Elles ne sont pas synchronisées avec iCloud. Exporte-les avant d’effacer les données de Safari.</p>`,
       true,
     )
@@ -155,6 +158,7 @@ function makeBackup() {
     water,
     links: deezerLinks,
     kishta,
+    life: life.exportData(),
   };
 }
 function exportBackup() {
@@ -218,6 +222,7 @@ function checkBackup(b) {
   if (!Array.isArray(b.links) || b.links.length > 12 || !b.links.every(validShortcut)) return false;
   if (b.water !== undefined && !validWater(b.water)) return false;
   if (b.routines !== undefined && !validRoutines(b.routines)) return false;
+  if (b.life !== undefined && !life.valid(b.life)) return false;
   const k = b.kishta;
   if (!record(k) || !Array.isArray(k.history) || !Array.isArray(k.anecdotes)) return false;
   const normalized = normalizeKishta(k);
@@ -240,6 +245,7 @@ function restoreBackup(b) {
     [deezerKey, b.links],
     [kishtaKey, normalizeKishta(b.kishta)],
   ].map(([key, v]) => [key, JSON.stringify(v)]);
+  if (b.life !== undefined) data.push([life.storageKey, JSON.stringify(b.life)]);
   data.push(['jarvisCity', b.city]);
   const applied = [];
   try {
@@ -268,6 +274,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', async (e) => {
   if (e.target.id === 'motion') {
     document.body.classList.toggle('static', e.target.checked);
+    kishtaPaused = e.target.checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
     writeValue('jarvisReducedMotion', e.target.checked ? '1' : '0');
   }
   if (e.target.id !== 'backupFile') return;
@@ -285,7 +292,7 @@ document.addEventListener('change', async (e) => {
   if (!e.target.isConnected) return;
   modal(
     'Restaurer la sauvegarde',
-    `<p>${b.events.length} rendez-vous · ${Object.keys(b.lessons).length} fiches EPS · ${b.gym.length} exercices · ${b.routines?.length ?? 0} séances · ${b.water ? Object.keys(b.water.days).length + ' jours d’hydratation · ' : ''}${b.links.length} favoris · profil de Kishta</p>
+    `<p>${b.events.length} rendez-vous · ${Object.keys(b.lessons).length} fiches EPS · ${b.gym.length} exercices · ${b.routines?.length ?? 0} séances · ${b.water ? Object.keys(b.water.days).length + ' jours d’hydratation · ' : ''}${b.links.length} favoris · profil de Kishta${b.life ? ' · carnet et lectures' : ''}</p>
   <p class="soft">Cette opération remplace tes données locales et ferme les brouillons. Exporte d’abord une copie si tu souhaites les conserver.</p>
   <div class="row"><button class="btn" data-action="close">Annuler</button><button class="btn danger" id="confirmRestore">Remplacer mes données</button></div>`,
   );

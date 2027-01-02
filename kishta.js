@@ -317,7 +317,8 @@ document.addEventListener('change', async (event) => {
   }
 });
 
-let kishtaPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let kishtaPaused =
+  readValue('jarvisReducedMotion') === '1' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function kishtaHologram() {
   return `<div class="projector"></div><canvas id="kishta-canvas" width="528" height="528" role="img" aria-label="Kishta, chat assis en trois dimensions"></canvas>`;
 }

@@ -15,6 +15,7 @@ const state = {
 const tabs = {
   Accueil: ['layout-dashboard', 'Centre de contrôle'],
   Agenda: ['calendar-days', 'Mon agenda'],
+  Carnet: ['notebook-pen', 'Mon carnet'],
   EPS: ['graduation-cap', 'Préparation EPS'],
   Sport: ['activity', 'Santé et entraînements'],
   Benfica: ['football', 'SL Benfica'],
@@ -95,13 +96,14 @@ function render() {
   });
   document
     .querySelector('.overflowBtn')
-    .classList.toggle('active', Object.keys(tabs).indexOf(state.tab) >= 4);
+    .classList.toggle('active', Object.keys(tabs).indexOf(state.tab) >= 5);
   const title = tabs[state.tab][1];
   $('pageTitle').textContent = title;
   document.title = `JARVIS · ${title}`;
   const pages = {
     Accueil: homePage,
     Agenda: agendaPage,
+    Carnet: life.page,
     EPS: epsPage,
     Sport: gymPage,
     Benfica: benficaPage,
@@ -110,6 +112,7 @@ function render() {
     Réglages: settingsPage,
   };
   $('cards').innerHTML = pages[state.tab]();
+  life.mount();
   if (home) paintWeather();
   mountKishtaProjection();
   if (state.tab === 'Sport') mountBody();
@@ -150,7 +153,7 @@ document.addEventListener('click', (event) => {
     modal(
       'Autres espaces',
       Object.entries(tabs)
-        .slice(4)
+        .slice(5)
         .map(
           ([name, [symbol]]) =>
             `<button class="command" data-tab="${name}">${icon(symbol)}${name}${icon('chevron-right')}</button>`,
